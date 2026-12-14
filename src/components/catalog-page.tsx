@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ClipboardList, Plus, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ClipboardList, Eye, Pencil, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -19,12 +20,36 @@ import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import type { CatalogKind } from "@/lib/catalog";
 import { catalogConfigs, emptyCatalogDraft } from "@/lib/catalog-config";
 import { apiRequest } from "@/lib/http";
+import { projectStatusTone } from "@/lib/project-status";
 
 type CatalogRow = { id: string; [key: string]: unknown };
 
 // Keep these project values in the database, forms and Excel workflows.
 // Hiding them is a directory-display decision only.
 const hiddenProjectColumns = new Set(["rev", "paymentTerms", "contractValue", "soNo", "descriptions"]);
+
+// Directory-only header names. The form and Excel import/export keep the full field labels.
+const tableLabels: Record<string, string> = { projectInCharge: "In charge" };
+
+// Project name has no fixed width, so it takes all the room the other columns leave.
+const projectColumnClass: Record<string, string> = {
+  jobNo: "w-[184px]",
+  clientName: "w-[220px]",
+  mainCategory: "w-[164px]",
+  subCategory: "w-[164px]",
+  status: "w-[124px]",
+  projectInCharge: "w-[128px]",
+};
+const stickyProjectColumn = "jobNo";
+const stickyEdgeShadow = "shadow-[inset_-1px_0_0_var(--border)]";
+
+// Small muted caps in the body font, sticky so headings stay visible while scrolling.
+const headClass =
+  "sticky top-0 z-20 h-10 whitespace-nowrap bg-[#f6f8fb] px-4 py-2 font-sans text-[11px] font-medium tracking-[0.06em] text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]";
+
+// Quick row actions: shown on hover or keyboard focus, always shown on touch screens.
+const hoverActionsClass =
+  "flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100";
 
 function getValue(record: CatalogRow, key: string): string {
   const value = record[key];
@@ -33,6 +58,7 @@ function getValue(record: CatalogRow, key: string): string {
 
 export function CatalogPage({ kind }: { kind: CatalogKind }) {
   const config = catalogConfigs[kind];
+  const router = useRouter();
   const [records, setRecords] = React.useState<CatalogRow[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
@@ -238,73 +264,136 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
         <p className="px-3 py-2 text-xs text-muted-foreground sm:hidden">
           Scroll the table sideways to view all columns.
         </p>
-        <Table className={kind === "projects" ? "min-w-[1240px] table-auto" : kind === "equipments" ? "min-w-[760px] table-auto" : "min-w-[960px] table-auto"}>
-          <TableHeader className="bg-[#f0f5fa]">
-            <TableRow className="h-9">
+        <Table
+          className={kind === "projects"
+            ? "min-w-[1300px] table-fixed"
+            : kind === "equipments" ? "min-w-[760px] table-auto" : "min-w-[960px] table-auto"}
+          containerClassName={kind === "projects" ? "max-h-[calc(100dvh-15rem)] overflow-y-auto" : undefined}
+        >
+          <TableHeader className="bg-[#f6f8fb]">
+            <TableRow className="h-10">
               {visibleFields.map((field) => (
                 <SortableTableHead
                   key={field.key}
-                  label={field.label}
+                  label={tableLabels[field.key] ?? field.label}
                   direction={sort.key === field.key ? sort.direction : undefined}
                   onSort={() => sortBy(field.key)}
-                  className={["name", "clientName", "description", "remarks", "projectInCharge"].includes(field.key)
-                    ? "h-9 min-w-[220px] px-4 py-1.5"
-                    : "h-9 min-w-[116px] px-4 py-1.5"}
+                  className={headClass + " " + (kind === "projects"
+                    ? (projectColumnClass[field.key] ?? "") +
+                      (field.key === stickyProjectColumn
+                        ? " left-0 z-30 shadow-[inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]"
+                        : "")
+                    : ["name", "clientName", "description", "remarks"].includes(field.key)
+                      ? "min-w-[220px]"
+                      : "min-w-[116px]")}
                 />
               ))}
-              <TableHead className="h-9 w-[78px] min-w-[78px] px-4 py-1.5 text-right">Actions</TableHead>
+              <TableHead
+                className={headClass + (kind === "projects" ? " w-[112px]" : " w-[78px] min-w-[78px]") + " text-right"}
+              >
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {!loading && visibleRows.map((record) => (
-              <TableRow key={record.id} className={density === "comfortable" ? "h-9" : "h-8"}>
-                {visibleFields.map((field) => (
+            {!loading && visibleRows.map((record) => {
+              const projectHref = kind === "projects" ? "/projects/" + encodeURIComponent(record.id) : undefined;
+              const itemName = getValue(record, "name") || getValue(record, "fleet") || getValue(record, "description") || record.id;
+              return (
+              <TableRow
+                key={record.id}
+                className={"group " + (density === "comfortable" ? "h-11" : "h-9") + (projectHref ? " cursor-pointer" : "")}
+                onClick={projectHref ? (event) => {
+                  const target = event.target as HTMLElement;
+                  // Let links, buttons and the actions menu handle their own clicks,
+                  // and don't navigate when the user is selecting text.
+                  if (target.closest("a, button, input, select, [role='menu']")) return;
+                  if (window.getSelection()?.toString()) return;
+                  router.push(projectHref);
+                } : undefined}
+              >
+                {visibleFields.map((field) => {
+                  const value = getValue(record, field.key);
+                  return (
                   <TableCell
                     key={field.key}
-                    className={(density === "comfortable" ? "py-0.5" : "py-0") +
+                    className={(density === "comfortable" ? "py-2" : "py-1") +
                       (kind === "projects"
-                        ? " min-w-[135px] max-w-[400px] px-4 align-top text-sm leading-5 text-[#50677F]"
+                        ? " px-4 align-middle text-sm leading-5 text-[#50677F]" +
+                          (field.key === stickyProjectColumn
+                            ? " sticky left-0 z-10 bg-white transition-colors duration-150 group-hover:bg-[var(--table-hover)] " + stickyEdgeShadow
+                            : "")
                         : " min-w-[116px] max-w-[360px] px-4 align-middle text-sm leading-5 text-[#50677F]")}
-                    title={getValue(record, field.key)}
+                    title={value}
                   >
                     {kind === "projects" ? (
                       field.key === "name" ? (
                         <Link
-                          href={"/projects/" + encodeURIComponent(record.id)}
-                          className="block whitespace-pre-wrap break-words font-semibold text-primary underline-offset-2 hover:underline [overflow-wrap:anywhere]"
+                          href={projectHref!}
+                          className="line-clamp-2 font-semibold text-primary underline-offset-2 hover:underline"
                         >
-                          {getValue(record, field.key) || "—"}
+                          {value || "—"}
                         </Link>
-                      ) : (
-                        <span className={"block whitespace-pre-wrap break-words [overflow-wrap:anywhere]" +
-                          (["soNo", "jobNo"].includes(field.key) ? " font-mono text-[#365F91]" : "")}>
-                          {getValue(record, field.key) || "—"}
+                      ) : field.key === "status" ? (
+                        value ? (
+                          <span className={"inline-flex max-w-full items-center truncate rounded-full border px-2.5 py-0.5 text-xs font-medium " +
+                            projectStatusTone(value)}>
+                            {value}
+                          </span>
+                        ) : <span className="text-muted-foreground">—</span>
+                      ) : field.key === "jobNo" || field.key === "soNo" ? (
+                        <span className="block whitespace-nowrap font-mono text-[13px] text-[#365F91]">
+                          {value || "—"}
                         </span>
+                      ) : (
+                        <span className="block truncate">{value || "—"}</span>
                       )
                     ) : (
                       <span className="block max-w-[340px] truncate">
                         {kind === "equipments" && ["ratePerDay", "ratePerHour"].includes(field.key) &&
-                        getValue(record, field.key) !== "" && Number.isFinite(Number(getValue(record, field.key)))
-                          ? Number(getValue(record, field.key)).toLocaleString("en-AE", {
+                        value !== "" && Number.isFinite(Number(value))
+                          ? Number(value).toLocaleString("en-AE", {
                               minimumFractionDigits: 2, maximumFractionDigits: 2,
                             })
-                          : getValue(record, field.key) || "—"}
+                          : value || "—"}
                       </span>
                     )}
                   </TableCell>
-                ))}
-                <TableCell className={(density === "comfortable" ? "py-0.5" : "py-0") + " px-3.5 align-top"}>
-                  <div className="flex justify-end">
+                  );
+                })}
+                <TableCell className={(density === "comfortable" ? "py-2" : "py-1") + " px-3 align-middle"}>
+                  <div className="flex items-center justify-end gap-0.5">
+                    {projectHref && (
+                      <div className={hoverActionsClass}>
+                        <Button asChild variant="ghost" size="icon-sm" className="size-7">
+                          <Link href={projectHref} title={"View " + itemName} aria-label={"View " + itemName}>
+                            <Eye aria-hidden="true" className="size-4" />
+                          </Link>
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="size-7"
+                          title={"Edit " + itemName}
+                          aria-label={"Edit " + itemName}
+                          onClick={() => edit(record)}
+                        >
+                          <Pencil aria-hidden="true" className="size-4" />
+                        </Button>
+                      </div>
+                    )}
                     <RowActionsMenu
-                      itemName={getValue(record, "name") || getValue(record, "fleet") || getValue(record, "description") || record.id}
-                      viewHref={kind === "projects" ? "/projects/" + encodeURIComponent(record.id) : undefined}
+                      itemName={itemName}
+                      viewHref={projectHref}
                       onEdit={() => edit(record)}
                       onDelete={() => { setDeleteTarget(record); setDeleteError(""); }}
                     />
                   </div>
                 </TableCell>
               </TableRow>
-            ))}
+              );
+            })}
             {(loading || matches.length === 0) && (
               <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={visibleFields.length + 1} className="py-16 text-center">
