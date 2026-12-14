@@ -65,7 +65,12 @@ Select a schedule date and click **Export to Excel**. The browser downloads a fo
 
 ## Authentication
 
-Every page and API route requires sign-in.
+**Login is currently switched off.** It is controlled by the `AUTH_ENABLED` environment variable:
+
+- Unset or anything other than `"true"` (the default): no sign-in is needed. Every visitor uses a shared `guest` admin account, which is created automatically on first use. Anyone who can reach the app can see and change all data, so only run it this way somewhere private.
+- `AUTH_ENABLED="true"`: every page and API route requires sign-in, as described below. The `guest` account cannot be used to sign in, and it does not count as a user for first-run setup.
+
+To switch login back on, set `AUTH_ENABLED=true` in the environment (on Vercel, in Project Settings > Environment Variables) and redeploy.
 
 - **First run:** open the app and you are sent to `/login`. While the `User` table is empty, the page shows **Create administrator**. That first account is an admin. Setup turns itself off once any user exists.
 - **Users page** (`/users`, admins only): add users, change role (Admin / User), reset passwords, deactivate or delete accounts. Resetting a password or deactivating a user signs them out everywhere.

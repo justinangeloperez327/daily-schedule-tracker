@@ -2,12 +2,12 @@ import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } fr
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
-import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, type UserRole } from "@/lib/auth-constants";
+import { GUEST_USERNAME, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, isAuthEnabled, type UserRole } from "@/lib/auth-constants";
 
 const scrypt = promisify(scryptCallback) as (password: string, salt: Buffer, keylen: number) => Promise<Buffer>;
 const KEY_LENGTH = 64;
 
-export type AuthUser = { id: string; username: string; name: string; role: UserRole };
+export type AuthUser = { id: string; username: string; name: string; role: UserRole; guest?: boolean };
 
 export class UnauthorizedError extends Error {
   constructor(message = "Sign in to continue.") { super(message); this.name = "UnauthorizedError"; }
@@ -65,7 +65,7 @@ export async function destroySession() {
   store.delete(SESSION_COOKIE);
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
+async function getSessionUser(): Promise<AuthUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const session = await getPrisma().session.findUnique({
@@ -75,6 +75,29 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!session || session.expiresAt <= new Date() || !session.user.active) return null;
   const { id, username, name, role } = session.user;
   return { id, username, name, role: role === "admin" ? "admin" : "user" };
+}
+
+// The shared account used while login is switched off. It is an admin so every
+// page works, and its password hash is not a valid scrypt hash, so nobody can
+// sign in as it once login is switched back on.
+let guestUser: Promise<AuthUser> | null = null;
+function getGuestUser(): Promise<AuthUser> {
+  guestUser ??= getPrisma().user
+    .upsert({
+      where: { username: GUEST_USERNAME },
+      update: {},
+      create: { username: GUEST_USERNAME, name: "Guest", passwordHash: "disabled", role: "admin" },
+      select: { id: true, username: true, name: true },
+    })
+    .then((user): AuthUser => ({ ...user, role: "admin", guest: true }))
+    .catch((error) => { guestUser = null; throw error; });
+  return guestUser;
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  const user = await getSessionUser();
+  if (user || isAuthEnabled()) return user;
+  return getGuestUser();
 }
 
 export async function requireUser(): Promise<AuthUser> {
