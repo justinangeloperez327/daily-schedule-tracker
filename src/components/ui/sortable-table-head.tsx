@@ -28,7 +28,7 @@ export function SortableTableHead({ label, direction, onSort, className, title }
         className="inline-flex w-full items-center gap-1.5 text-left uppercase text-inherit outline-none transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring/30"
         onClick={onSort}
       >
-        <span className="min-w-0">{label}</span>
+        <span className="min-w-0 break-words">{label}</span>
         {direction === "asc" ? <ArrowUp aria-hidden="true" className="size-3.5 shrink-0" /> :
           direction === "desc" ? <ArrowDown aria-hidden="true" className="size-3.5 shrink-0" /> :
             <ArrowUpDown aria-hidden="true" className="size-3.5 shrink-0 opacity-45" />}

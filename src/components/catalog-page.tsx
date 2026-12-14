@@ -280,7 +280,9 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                   onSort={() => sortBy(field.key)}
                   className={headClass + " " + (kind === "projects"
                     ? (projectColumnClass[field.key] ?? "") +
-                      (field.key === stickyProjectColumn ? " left-0 z-30 " + stickyEdgeShadow : "")
+                      (field.key === stickyProjectColumn
+                        ? " left-0 z-30 shadow-[inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]"
+                        : "")
                     : ["name", "clientName", "description", "remarks"].includes(field.key)
                       ? "min-w-[220px]"
                       : "min-w-[116px]")}
