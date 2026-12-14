@@ -60,11 +60,15 @@ export function ProfileMenu({ user }: { user: AuthUser }) {
               <UserCog className="size-4 text-muted-foreground" aria-hidden="true" /> Manage users
             </Link>
           )}
-          <div className="my-1 border-t border-border" />
-          <button type="button" role="menuitem" className={itemClass + " text-destructive hover:text-destructive"}
-            onClick={signOut} disabled={signingOut}>
-            <LogOut className="size-4" aria-hidden="true" /> {signingOut ? "Signing out..." : "Sign out"}
-          </button>
+          {!user.guest && (
+            <>
+              <div className="my-1 border-t border-border" />
+              <button type="button" role="menuitem" className={itemClass + " text-destructive hover:text-destructive"}
+                onClick={signOut} disabled={signingOut}>
+                <LogOut className="size-4" aria-hidden="true" /> {signingOut ? "Signing out..." : "Sign out"}
+              </button>
+            </>
+          )}
         </PopoverPanel>
       )}
     </div>
