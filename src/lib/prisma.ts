@@ -9,6 +9,9 @@ export class DatabaseConfigurationError extends Error {
 }
 
 // Avoid opening a connection during Next.js build (without DATABASE_URL).
+// One client (and one connection pool) per server instance, in every
+// environment. Creating a client per call leaks a pg pool each time and, on a
+// warm Vercel instance, runs the database out of connections.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export function getPrisma(): PrismaClient {
@@ -21,6 +24,6 @@ export function getPrisma(): PrismaClient {
 
   const adapter = new PrismaPg({ connectionString });
   const client = new PrismaClient({ adapter });
-  if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
+  globalForPrisma.prisma = client;
   return client;
 }
