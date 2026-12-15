@@ -67,7 +67,7 @@ function SelectField({ label, value, onChange, children }: {
   label: string; value: string; onChange: (value: string) => void; children: React.ReactNode;
 }) {
   return <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}
-    className="h-9 w-full min-w-0 rounded-md border border-input bg-white px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/30">
+    className="h-9 w-full min-w-0 rounded-lg border border-input bg-white pl-3 text-sm">
     {children}
   </select>;
 }
@@ -428,36 +428,36 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-6 sm:px-6 lg:px-8 2xl:px-10">
-      <Link href="/schedules" className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Back to schedules
+    <main className="page">
+      <Link href="/schedules" className="back-link">
+        <ArrowLeft className="size-4" aria-hidden="true" /> Schedules
       </Link>
       <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">{sheetId ? "Edit Schedule" : "Create Schedule"}</h1>
+          <h1 className="page-title">{sheetId ? "Edit schedule" : "Create schedule"}</h1>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <Button className="w-full sm:w-auto" variant="outline" disabled={loading || exporting || rows.length === 0} onClick={exportExcel}>
             <Download /> {exporting ? "Exporting..." : "Export Excel"}
           </Button>
           <Button className="w-full sm:w-auto" disabled={loading || saving || rows.length === 0} onClick={save}>
-            <Save /> {saving ? "Saving..." : sheetId ? "Save Changes" : "Create Schedule"}
+            <Save /> {saving ? "Saving..." : sheetId ? "Save changes" : "Create schedule"}
           </Button>
         </div>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 items-center gap-4 rounded-xl border bg-white px-3 py-4 sm:flex sm:flex-wrap sm:gap-8 sm:px-5">
+      <div className="surface mb-4 grid grid-cols-2 items-center gap-4 px-4 py-3 sm:flex sm:flex-wrap sm:gap-x-8 sm:px-5">
         <div className="space-y-1.5">
-          <Label htmlFor="dispatch-date">Schedule Date</Label>
+          <Label htmlFor="dispatch-date">Schedule date</Label>
           <Input id="dispatch-date" type="date" value={date} disabled={loading || saving}
             onChange={(event) => setDate(event.target.value)} className="w-full sm:w-48" />
         </div>
         <div><p className="text-xs text-muted-foreground">Date</p>
-          <p className="mt-1 text-sm font-medium">{date ? dateLabel(date) : "—"}</p></div>
+          <p className="mt-1 text-sm font-medium text-primary">{date ? dateLabel(date) : "—"}</p></div>
         <div><p className="text-xs text-muted-foreground">Jobs</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums">{new Set(rows.map((r) => r.projectId).filter(Boolean)).size}</p></div>
+          <p className="mt-0.5 text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{new Set(rows.map((r) => r.projectId).filter(Boolean)).size}</p></div>
         <div><p className="text-xs text-muted-foreground">Team dispatches</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums">{rows.length}</p></div>
+          <p className="mt-0.5 text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{rows.length}</p></div>
       </div>
 
       {error && <p role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
@@ -465,16 +465,16 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
         <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(260px,1fr)]">
           <div className="min-w-0 space-y-4">
         {loading && (
-          <div className="rounded-xl border border-border bg-white px-4 py-12 text-center text-sm text-muted-foreground">
+          <div className="surface px-4 py-12 text-center text-sm text-muted-foreground">
             Loading schedule and resources...
           </div>
         )}
         {!loading && rows.length === 0 && (
-          <div className="rounded-xl border border-border bg-white px-4 py-12 text-center">
+          <div className="surface px-4 py-12 text-center">
             <p className="text-sm font-medium text-primary">No jobs in this schedule</p>
             <p className="mt-1 text-xs text-muted-foreground">Add a job to start assigning your team and equipment.</p>
             <Button variant="outline" className="mt-4" onClick={addJob}>
-              <Plus className="size-4" /> Add Job
+              <Plus className="size-4" /> Add job
             </Button>
           </div>
         )}
@@ -486,12 +486,15 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
               <section
                 key={row.key}
                 aria-labelledby={"dispatch-job-" + row.key}
-                className="min-w-0 rounded-xl border border-[#365F91] bg-white shadow-[0_2px_16px_rgba(16,24,40,0.025)]"
+                className="surface min-w-0 overflow-hidden"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-[#F8FAFD] px-4 py-3 sm:px-5">
-                  <div className="min-w-0 flex-1">
-                    <h3 id={"dispatch-job-" + row.key} className="technical-eyebrow">
-                      JOB {String(index + 1).padStart(2, "0")} / DISPATCH
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[var(--table-head)] px-4 py-2.5 sm:px-5">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold tabular-nums text-white">
+                      {index + 1}
+                    </span>
+                    <h3 id={"dispatch-job-" + row.key} className="min-w-0 truncate text-sm font-semibold text-primary">
+                      {selectedProject ? (selectedProject.jobNo ? selectedProject.jobNo + " · " : "") + (selectedProject.name || "Unnamed project") : "Job " + (index + 1)}
                     </h3>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
@@ -518,7 +521,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                         disabled={saving}
                       />
                       {projects.length === 0 && (
-                        <Link href="/projects" className="block text-xs text-[#365F91] underline">
+                        <Link href="/projects" className="block text-xs text-steel underline">
                           Add or import projects first
                         </Link>
                       )}
@@ -528,13 +531,13 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                             SO: {selectedProject.soNo || "—"} · {selectedProject.clientName || "Client not specified"}
                           </p>
                           <div className="grid min-w-0 grid-cols-2 gap-2">
-                            <div className="min-w-0 rounded-md border border-border bg-[#F8FAFD] px-3 py-2">
+                            <div className="min-w-0 rounded-lg border border-border bg-[var(--table-head)] px-3 py-2">
                               <p className="technical-eyebrow">Category</p>
                               <p className="mt-1 break-words text-xs font-medium text-foreground">
                                 {selectedProject.mainCategory || "—"}
                               </p>
                             </div>
-                            <div className="min-w-0 rounded-md border border-border bg-[#F8FAFD] px-3 py-2">
+                            <div className="min-w-0 rounded-lg border border-border bg-[var(--table-head)] px-3 py-2">
                               <p className="technical-eyebrow">Subcategory</p>
                               <p className="mt-1 break-words text-xs font-medium text-foreground">
                                 {selectedProject.subCategory || "—"}
@@ -545,7 +548,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                       )}
                     </div>
                     <div className="min-w-0 space-y-2">
-                      <Label htmlFor={row.key + "-daily-target"}>Daily Target</Label>
+                      <Label htmlFor={row.key + "-daily-target"}>Daily target</Label>
                       <Textarea
                         id={row.key + "-daily-target"}
                         placeholder="Enter the expected work or activity for this job today..."
@@ -592,7 +595,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                   </div>
                 </div>
 
-                <div className="border-t border-border bg-[#FCFDFE] px-4 py-4 sm:px-5">
+                <div className="border-t border-border bg-[#fafbfd] px-4 py-4 sm:px-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-semibold text-primary">Assigned resources</h4>
                   </div>
@@ -621,15 +624,15 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                             );
                           }}
                           onDrop={(event) => dropResource(event, row.key, field)}
-                          className={"min-w-0 rounded-lg border-2 border-dashed p-3 transition-colors " +
+                          className={"min-w-0 rounded-xl border border-dashed bg-white p-3 transition-colors " +
                             (isOver
-                              ? "border-[#365F91] bg-[#EAF2FC] ring-2 ring-[#365F91]/20"
+                              ? "border-steel bg-[#EAF2FC] ring-2 ring-steel/20"
                               : matchesDragging
                                 ? "border-[#9DB5D1] bg-[#F5F8FC]"
                                 : "border-[#DCE5EF] bg-white")}
                         >
                           <div className="mb-2 flex items-center justify-between gap-2">
-                            <p className="text-xs font-semibold text-[#365F91]">{title}</p>
+                            <p className="text-xs font-semibold text-steel">{title}</p>
                             <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                               {ids.length}
                             </span>
@@ -672,7 +675,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                                           : "grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)_20px] items-start gap-x-2 rounded-md border border-border bg-[#F8FAFD] px-2 py-1.5"}
                                     >
                                       {field !== "equipmentSlots" && (
-                                        <span className="min-w-0 break-words font-mono text-[11px] leading-5 text-[#365F91]">
+                                        <span className="min-w-0 break-words font-mono text-[11px] leading-5 text-steel">
                                           {employee?.employeeCode || "—"}
                                         </span>
                                       )}
@@ -705,7 +708,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                               type="button"
                               size="sm"
                               variant="outline"
-                              className="mt-2 h-8 w-full border-[#365F91] text-[#365F91] hover:bg-[#EAF2FC]"
+                              className="mt-2 h-8 w-full border-dashed text-steel hover:border-steel hover:bg-accent"
                               disabled={saving || loading}
                               onClick={() => {
                                 if (pendingResource?.field === field) {
@@ -717,7 +720,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                             </Button>
                           )}
                           {matchesDragging && ids.length > 0 && (
-                            <p className="mt-2 text-[11px] font-medium text-[#365F91]">
+                            <p className="mt-2 text-[11px] font-medium text-steel">
                               Drop to add another {title === "Equipment" ? "equipment item" : "person"}
                             </p>
                           )}
@@ -730,28 +733,28 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
             );
           })}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-white px-4 py-3">
+          <div className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <p className="text-xs leading-5 text-muted-foreground">
               All times use 24-hour format. Night shifts can finish the next morning.
             </p>
             <Button variant="outline" size="sm" disabled={loading || saving} onClick={addJob}>
-              <Plus className="size-4" /> Add Job
+              <Plus className="size-4" /> Add job
             </Button>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2 rounded-lg border border-border bg-white px-4 py-3">
+          <div className="surface flex flex-wrap items-center justify-end gap-2 px-4 py-3">
             <Button variant="outline" asChild><Link href="/schedules">Cancel</Link></Button>
             <Button onClick={save} disabled={loading || saving || rows.length === 0}>
-              <Save /> {saving ? "Saving..." : sheetId ? "Save Changes" : "Create Schedule"}
+              <Save /> {saving ? "Saving..." : sheetId ? "Save changes" : "Create schedule"}
             </Button>
           </div>
           </div>
           <aside
             aria-label="Shared resource assignments"
-            className="min-w-0 self-start overflow-hidden rounded-xl border border-border bg-white shadow-[0_2px_16px_rgba(16,24,40,0.025)] lg:sticky lg:top-20 lg:flex lg:h-[calc(100dvh-6rem)] lg:max-h-[calc(100dvh-6rem)] lg:flex-col"
+            className="min-w-0 self-start overflow-hidden surface lg:sticky lg:top-20 lg:flex lg:h-[calc(100dvh-6rem)] lg:max-h-[calc(100dvh-6rem)] lg:flex-col"
           >
-            <div className="shrink-0 border-b border-border bg-[#F8FAFD] px-3 py-3">
-              <p className="technical-eyebrow">PLANNING / RESOURCES</p>
-              <h3 className="mt-1 text-sm font-semibold text-primary">Resource Assignments</h3>
+            <div className="shrink-0 border-b border-border bg-[var(--table-head)] px-4 py-3">
+              <h3 className="text-sm font-semibold text-primary">Resources</h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">Drag onto a job, or pick one and choose Assign here.</p>
             </div>
             <div role="tablist" aria-label="Resource assignment categories" className="grid shrink-0 grid-cols-3 gap-0.5 border-b border-border bg-white px-2 pt-2">
               {([
@@ -767,10 +770,10 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                   aria-selected={resourceTab === tab}
                   aria-controls={"resource-panel-" + tab}
                   tabIndex={resourceTab === tab ? 0 : -1}
-                  className={"min-w-0 rounded-t-md border-b-2 px-1 py-2 text-center text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 " +
+                  className={"min-w-0 rounded-t-md border-b-2 px-1 py-2 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 " +
                     (resourceTab === tab
-                      ? "border-[#365F91] bg-[#EAF2FC] text-primary"
-                      : "border-transparent text-muted-foreground hover:bg-[#F5F8FC] hover:text-primary")}
+                      ? "border-brand text-primary"
+                      : "border-transparent text-muted-foreground hover:text-primary")}
                   onClick={() => setResourceTab(tab)}
                   onKeyDown={(event) => onResourceTabKeyDown(event, tab)}
                 >

@@ -2,29 +2,33 @@
 @import "tw-animate-css";
 
 :root {
-  /* Quiet Technical: navy, steel-blue and low-contrast blue surfaces. */
+  /* Quiet Technical, refined: deep navy, one clear blue accent, cool neutral surfaces. */
   --radius: 0.625rem;
-  --background: #f5f8fc;
-  --foreground: #172b45;
+  --background: #f4f6fa;
+  --foreground: #142339;
   --card: #ffffff;
-  --card-foreground: #172b45;
+  --card-foreground: #142339;
   --popover: #ffffff;
-  --popover-foreground: #172b45;
-  --primary: #172b45;
+  --popover-foreground: #142339;
+  --primary: #13243a;
   --primary-foreground: #ffffff;
-  --secondary: #edf3f9;
-  --secondary-foreground: #254c77;
-  --muted: #f2f6fb;
-  --muted-foreground: #526176;
-  --accent: #eaf2fc;
-  --accent-foreground: #172b45;
-  --destructive: #c63d42;
-  --border: #dce5ef;
-  --input: #cfdae7;
-  --ring: #365f91;
-  --steel-blue: #365f91;
-  --table-hover: #eaf2fc;
-  --table-focus: #e5effb;
+  --secondary: #eef3f9;
+  --secondary-foreground: #23466f;
+  --muted: #f1f4f8;
+  --muted-foreground: #5a687c;
+  --accent: #edf3fb;
+  --accent-foreground: #13243a;
+  --destructive: #c4383e;
+  --border: #e1e7ef;
+  --input: #d3dce7;
+  --ring: #2f6fb3;
+  --brand: #2f6fb3;
+  --steel-blue: #2f629b;
+  --table-head: #f8fafc;
+  --table-hover: #f3f7fc;
+  --table-focus: #ebf2fb;
+  --shadow-card: 0 1px 2px rgba(16, 32, 56, 0.04), 0 1px 3px rgba(16, 32, 56, 0.03);
+  --shadow-raised: 0 1px 2px rgba(16, 32, 56, 0.05), 0 6px 16px -4px rgba(16, 32, 56, 0.08);
 }
 
 @theme inline {
@@ -46,6 +50,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-steel: var(--steel-blue);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -56,20 +62,93 @@
 
 @layer base {
   * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
   }
   button { cursor: pointer; }
-  ::selection { background: #d6e7fa; color: #172b45; }
+  ::selection { background: #d3e4f8; color: #13243a; }
+
+  /* One look for every native select: no browser bevel, a quiet chevron, the same border as inputs. */
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2rem !important;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 14px 14px;
+    border-radius: 0.5rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  select:not([multiple]):not([size]):hover:not(:disabled) { border-color: #b9c6d6; }
+  select:focus-visible {
+    outline: none;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px rgba(47, 111, 179, 0.18);
+  }
+  input[type="date"], input[type="time"] { font-variant-numeric: tabular-nums; }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; }
+
+  /* Thin, quiet scrollbars inside tables and panels. */
+  * { scrollbar-width: thin; scrollbar-color: #c9d3df transparent; }
+}
+
+/* White card surface used by every panel, table and tile. */
+@utility surface {
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  box-shadow: var(--shadow-card);
 }
 
 @layer components {
-  .technical-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 10px;
+  /* Page container: the same gutters and top spacing on every screen. */
+  .page {
+    width: 100%;
+    min-width: 0;
+    padding: 1.25rem 0.75rem 3rem;
+  }
+  @media (min-width: 640px) { .page { padding: 1.5rem 1.5rem 3rem; } }
+  @media (min-width: 1024px) { .page { padding: 1.5rem 2rem 3rem; } }
+  @media (min-width: 1536px) { .page { padding-left: 2.5rem; padding-right: 2.5rem; } }
+
+  .page-title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--primary);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.625rem;
+    margin-left: -0.375rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.375rem;
+    border-radius: 0.5rem;
+    font-size: 13px;
     font-weight: 500;
-    letter-spacing: 0.11em;
+    color: var(--muted-foreground);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .back-link:hover { color: var(--foreground); background: #e9eef5; }
+  .back-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(47, 111, 179, 0.25); }
+
+  .technical-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
     line-height: 1.5;
     color: var(--steel-blue);
     text-transform: uppercase;

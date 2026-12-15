@@ -93,7 +93,7 @@ export function ImportExcelDialog({
 
   return (
     <>
-      <Button variant="outline" className="h-10 px-4" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <Upload className="size-4" /> Import Excel
       </Button>
       <Dialog open={open} onOpenChange={(next) => {
@@ -143,7 +143,7 @@ export function ImportExcelDialog({
                   setPreview(null);
                   setError("");
                 }}
-                className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm"
+                className="block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm"
               />
               <p className="text-xs text-muted-foreground">
                 Maximum 5 MB and 1,000 rows per file. Dates: YYYY-MM-DD or DD/MM/YYYY.

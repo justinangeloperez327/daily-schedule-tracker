@@ -23,8 +23,8 @@ export function TablePagination({
   const to = Math.min(total, currentPage * pageSize);
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-      <p className="technical-number text-xs text-muted-foreground" aria-live="polite">
+    <div className="flex flex-col gap-3 border-t border-border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
         Showing {from}–{to} of {total}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-3">
@@ -35,12 +35,12 @@ export function TablePagination({
             value={pageSize}
             disabled={disabled}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="h-8 rounded-md border border-input bg-white px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+            className="h-8 rounded-lg border border-input bg-white pl-2.5 text-sm text-foreground"
           >
             {PAGE_SIZES.map((size) => <option value={size} key={size}>{size}</option>)}
           </select>
         </label>
-        <span className="technical-number text-xs text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           Page {currentPage} of {totalPages}
         </span>
         <Button

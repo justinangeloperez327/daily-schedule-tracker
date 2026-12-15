@@ -19,13 +19,13 @@ export function SortableTableHead({ label, direction, onSort, className, title }
     <TableHead
       scope="col"
       aria-sort={direction ? (direction === "asc" ? "ascending" : "descending") : "none"}
-      className={cn("h-9 px-4 py-1.5", className)}
+      className={cn("h-10 px-4 py-2", className)}
     >
       <button
         type="button"
         title={title || "Sort by " + label}
         aria-label={"Sort by " + label + (direction === "asc" ? " descending" : " ascending")}
-        className="inline-flex w-full items-center gap-1.5 text-left uppercase text-inherit outline-none transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring/30"
+        className="inline-flex w-full items-center gap-1.5 text-left uppercase text-inherit outline-none transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring/30"
         onClick={onSort}
       >
         <span className="min-w-0 break-words">{label}</span>

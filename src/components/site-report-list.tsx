@@ -57,20 +57,20 @@ export function SiteReportList() {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+    <main className="page">
       <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Site Daily Reports</h1>
+          <h1 className="page-title">Site daily reports</h1>
         </div>
-        <Button asChild className="h-10 w-full sm:w-auto">
-          <Link href="/site-reports/new"><Plus /> New Report</Link>
+        <Button asChild className="w-full sm:w-auto">
+          <Link href="/site-reports/new"><Plus /> New site report</Link>
         </Button>
       </div>
 
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
-      <section className="min-w-0 rounded-xl border border-border bg-white">
-        <div className="flex flex-col gap-3 border-b border-border px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <h2 className="text-base font-semibold">Report register</h2>
+      <section className="min-w-0 surface">
+        <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <h2 className="text-[15px] font-semibold text-primary">Report register</h2>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -83,7 +83,7 @@ export function SiteReportList() {
           </div>
         </div>
         <Table className="min-w-[900px]">
-          <TableHeader className="bg-[#f0f5fa]">
+          <TableHeader className="bg-[var(--table-head)]">
             <TableRow>
               <TableHead className="pl-4">Date</TableHead>
               <TableHead>Job order no.</TableHead>
@@ -130,7 +130,7 @@ export function SiteReportList() {
                     </p>
                     {!loading && !search && !dateFilter && (
                       <Button variant="outline" size="sm" className="mt-2" asChild>
-                        <Link href="/site-reports/new"><Plus /> New Report</Link>
+                        <Link href="/site-reports/new"><Plus /> New site report</Link>
                       </Button>
                     )}
                   </div>

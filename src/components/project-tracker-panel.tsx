@@ -181,9 +181,9 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
 
   return (
     <div className="min-w-0">
-      <section className="mb-5 rounded-xl border border-border bg-white p-4 sm:p-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <p className="max-w-xl text-sm text-muted-foreground">
+      <section className="mb-4 surface p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <p className="max-w-xl pt-1 text-sm font-medium text-foreground">
             {selectedType === "substation"
               ? "Substation projects track four components: Door 1, Door 2, Grating Support and Grating Panel."
               : selectedType === "bus_shelter"
@@ -214,42 +214,36 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
           </div>
         </div>
         {selectedType === "guardrail" && (
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">
+          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-muted-foreground">
             Guardrail is tracked by section or chainage. Record the location and planned length (lm) for each section,
             then update its milestones and WIR separately.
           </p>
         )}
-        {selectedType === "guardrail" && (
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            Guardrail is tracked by section or chainage. Record the location and planned length (lm) for each section,
-            then update its milestones and WIR separately.
-          </p>
+        {!loadingItems && (
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-3.5">
+            <p className="text-sm"><span className="font-semibold tabular-nums text-primary">{items.length}</span> <span className="text-muted-foreground">tracked items</span></p>
+            <p className="text-sm"><span className="font-semibold tabular-nums text-primary">{approved}</span> <span className="text-muted-foreground">WIR approved</span></p>
+            <p className="text-sm"><span className="font-semibold tabular-nums text-primary">{completed}</span> <span className="text-muted-foreground">fully completed</span></p>
+          </div>
         )}
       </section>
 
       {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-destructive">{error}</p>}
       {notice && <p role="status" className="mb-4 rounded-lg border border-[#C6DCD0] bg-[#F3F8F4] px-4 py-3 text-sm text-[#315C43]">{notice}</p>}
-      {!loadingItems && (
-        <div className="mb-4 flex flex-wrap items-center gap-5 rounded-lg border border-border bg-white px-4 py-3">
-          <p className="text-sm"><span className="font-semibold text-primary">{items.length}</span> <span className="text-muted-foreground">tracked items</span></p>
-          <p className="text-sm"><span className="font-semibold text-primary">{approved}</span> <span className="text-muted-foreground">WIR approved</span></p>
-          <p className="text-sm"><span className="font-semibold text-primary">{completed}</span> <span className="text-muted-foreground">fully completed</span></p>
-        </div>
-      )}
 
-      {loadingItems && <div className="rounded-xl border bg-white px-4 py-12 text-center text-sm text-muted-foreground">Loading tracker...</div>}
+      {loadingItems && <div className="surface px-4 py-12 text-center text-sm text-muted-foreground">Loading tracker...</div>}
       {!loadingItems && items.length === 0 && (
-        <div className="rounded-xl border border-dashed border-border bg-white px-4 py-14 text-center text-sm text-muted-foreground">
+        <div className="rounded-[0.875rem] border border-dashed border-input bg-white/60 px-4 py-14 text-center text-sm text-muted-foreground">
           No tracker items yet. {selectedType === "substation"
             ? "Create the four default Substation components."
             : "Enter how many assets or sections you want to track, then select Add."}
         </div>
       )}
       {!loadingItems && items.length > 0 && (
-        <section className="overflow-hidden rounded-xl border border-border bg-white">
+        <section className="overflow-hidden surface">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-sm font-semibold text-primary">
-              {trackerTypeLabels[selectedType]} — Milestone Register
+              {trackerTypeLabels[selectedType]} milestone register
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Dates and remarks are editable. Save each row to update the project tracker.
@@ -259,7 +253,7 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
           <div className="w-full overflow-x-auto" tabIndex={0} aria-label="Tracker table, scroll horizontally">
             <table className={"w-full table-fixed text-left text-xs " +
               (selectedType === "guardrail" ? "min-w-[1830px]" : "min-w-[1560px]")}>
-              <thead className="border-b border-border bg-[#F8FAFD] text-[11px] font-medium text-[#506781]">
+              <thead className="border-b border-border bg-[var(--table-head)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5d6b7e]">
                 <tr>
                   <th scope="col" className="w-[175px] px-3 py-3">Item / Asset</th>
                   {selectedType === "guardrail" && <>
@@ -281,9 +275,9 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
                   const dirty = JSON.stringify(draft) !== JSON.stringify(draftFromItem(item));
                   const saving = savingId === item.id;
                   return (
-                    <tr key={item.id} className="align-top hover:bg-[#FBFDFF]">
+                    <tr key={item.id} className="align-top transition-colors hover:bg-[var(--table-hover)]">
                       <td className="px-3 py-3">
-                        <p className="mb-1 font-mono text-[10px] text-[#365F91]">{item.code}</p>
+                        <p className="mb-1 font-mono text-[10px] text-steel">{item.code}</p>
                         <Input
                           aria-label={"Item name for " + item.code}
                           value={draft.label}
@@ -338,7 +332,7 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
                           value={draft.wirStatus}
                           onChange={(event) => updateDraft(item.id, { wirStatus: event.target.value as WirStatus })}
                           disabled={!!savingId}
-                          className="h-9 w-full rounded-md border border-input bg-white px-2 text-xs text-foreground"
+                          className="h-9 w-full rounded-lg border border-input bg-white pl-2.5 text-xs text-foreground"
                         >
                           {wirStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
                         </select>

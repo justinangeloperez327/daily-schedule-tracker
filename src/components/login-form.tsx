@@ -46,7 +46,7 @@ export function LoginForm({ next }: { next: string }) {
   const setup = needsSetup === true;
   return (
     <main className="flex w-full justify-center px-4 py-12 sm:py-20">
-      <section className="w-full max-w-sm rounded-xl border border-border bg-white p-6 shadow-[0_2px_16px_rgba(16,24,40,0.04)] sm:p-8">
+      <section className="w-full max-w-sm surface p-6 shadow-[0_2px_16px_rgba(16,24,40,0.04)] sm:p-8">
         <p className="technical-eyebrow mb-1.5">{setup ? "FIRST-TIME SETUP" : "SECURE ACCESS"}</p>
         <h1 className="text-2xl font-semibold tracking-tight text-primary">
           {setup ? "Create administrator" : "Sign in"}

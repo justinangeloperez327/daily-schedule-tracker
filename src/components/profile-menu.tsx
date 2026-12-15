@@ -35,14 +35,14 @@ export function ProfileMenu({ user }: { user: AuthUser }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={"Account menu for " + user.name}
-        className="flex h-10 items-center gap-2 rounded-md border border-transparent pl-1 pr-2 hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        className="flex h-9 items-center gap-2 rounded-lg pl-1 pr-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-primary font-mono text-[11px] font-semibold text-white">
+        <span className="flex size-7 items-center justify-center rounded-full bg-gradient-to-b from-[#3a7cc2] to-[#2a64a3] text-[11px] font-semibold text-white">
           {initials(user.name)}
         </span>
         <span className="hidden min-w-0 text-left leading-tight sm:block">
           <span className="block max-w-[140px] truncate text-sm font-medium text-foreground">{user.name}</span>
-          <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">{user.role}</span>
+          <span className="block text-[11px] capitalize text-muted-foreground">{user.role}</span>
         </span>
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
       </button>

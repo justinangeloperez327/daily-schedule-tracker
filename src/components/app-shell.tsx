@@ -20,7 +20,7 @@ const groups: NavGroup[] = [
     label: "Operations",
     items: [
       { href: "/schedules", label: "Schedules", icon: CalendarDays },
-      { href: "/site-reports", label: "Site Reports", icon: ClipboardCheck },
+      { href: "/site-reports", label: "Site reports", icon: ClipboardCheck },
     ],
   },
   {
@@ -64,11 +64,11 @@ function LogoMark({ tone = "dark" }: { tone?: "dark" | "light" }) {
   return (
     <span
       className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-lg",
-        tone === "dark" ? "bg-[#2F6FB3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]" : "bg-primary text-white"
+        "flex size-8 shrink-0 items-center justify-center rounded-lg",
+        tone === "dark" ? "bg-gradient-to-b from-[#3a7cc2] to-[#2a64a3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.25)]" : "bg-primary text-white"
       )}
     >
-      <CalendarDays className="size-[18px]" aria-hidden="true" />
+      <CalendarDays className="size-4" aria-hidden="true" />
     </span>
   );
 }
@@ -117,7 +117,7 @@ function SidebarNav({ user, pathname, onNavigate, collapsed = false }: {
 }) {
   return (
     <nav aria-label="Main navigation" className={cn("flex-1 overflow-y-auto overflow-x-hidden py-4", collapsed ? "px-2.5" : "px-3")}>
-      <ul className="space-y-1">
+      <ul className="space-y-0.5">
         {groups.filter((group) => !group.adminOnly || user.role === "admin").flatMap((group) => group.items).map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
@@ -129,11 +129,11 @@ function SidebarNav({ user, pathname, onNavigate, collapsed = false }: {
                 aria-label={collapsed ? label : undefined}
                 title={collapsed ? label : undefined}
                 className={cn(
-                  "group/nav relative flex h-10 items-center rounded-lg text-[13.5px] font-medium transition-colors duration-150",
+                  "group/nav relative flex h-9 items-center rounded-lg text-[13.5px] font-medium transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FC1F5]/60",
                   collapsed ? "justify-center px-0" : "gap-3 px-3",
                   active
-                    ? "bg-white/[0.12] text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-[#8FC1F5]"
+                    ? "bg-white/[0.10] text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-[#8FC1F5]"
                     : "text-[#B4C3D5] hover:bg-white/[0.06] hover:text-white"
                 )}
               >
@@ -170,7 +170,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
     return (
       <>
         <header className="border-b border-border bg-white/95">
-          <div className="flex h-14 items-center px-3 sm:h-16 sm:px-6 lg:px-8"><Brand tone="light" /></div>
+          <div className="flex h-14 items-center px-3 sm:px-6 lg:px-8"><Brand tone="light" /></div>
         </header>
         {children}
       </>
@@ -186,7 +186,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
           collapsed ? "w-[72px]" : "w-60"
         )}
       >
-        <div className={cn("flex h-16 shrink-0 items-center border-b border-white/[0.08]", collapsed ? "justify-center px-2" : "justify-between gap-2 pl-4 pr-3")}>
+        <div className={cn("flex h-14 shrink-0 items-center border-b border-white/[0.07]", collapsed ? "justify-center px-2" : "justify-between gap-2 pl-4 pr-3")}>
           {collapsed ? (
             // Collapsed: the logo turns into the expand button on hover or focus.
             <button
@@ -244,7 +244,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-border bg-white/95 px-3 backdrop-blur-sm sm:h-16 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-border bg-white/85 px-3 backdrop-blur-md backdrop-saturate-150 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <button
               ref={menuButtonRef}
@@ -252,7 +252,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
               aria-label="Open navigation"
               aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-input text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 lg:hidden"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-input text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 lg:hidden"
             >
               <Menu className="size-5" aria-hidden="true" />
             </button>

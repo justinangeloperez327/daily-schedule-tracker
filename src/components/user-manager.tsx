@@ -13,7 +13,7 @@ import { apiRequest } from "@/lib/http";
 
 type AppUser = { id: string; username: string; name: string; role: "admin" | "user"; active: boolean; createdAt: string };
 
-const selectClass = "h-9 w-full rounded-md border border-input bg-white px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
+const selectClass = "h-9 w-full rounded-lg border border-input bg-white pl-3 text-sm";
 
 export function UserManager({ currentUserId }: { currentUserId: string }) {
   const [users, setUsers] = React.useState<AppUser[]>([]);
@@ -77,20 +77,20 @@ export function UserManager({ currentUserId }: { currentUserId: string }) {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+    <main className="page">
       <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Users</h1>
+          <h1 className="page-title">Users</h1>
         </div>
-        <Button className="h-10 w-full sm:w-auto" onClick={() => { setCreateOpen(true); setFormError(""); }}>
-          <Plus /> Add User
+        <Button className="w-full sm:w-auto" onClick={() => { setCreateOpen(true); setFormError(""); }}>
+          <Plus /> Add user
         </Button>
       </div>
 
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
-      <section className="min-w-0 rounded-xl border border-border bg-white">
+      <section className="min-w-0 surface">
         <Table className="min-w-[720px]">
-          <TableHeader className="bg-[#f0f5fa]">
+          <TableHeader className="bg-[var(--table-head)]">
             <TableRow>
               <TableHead className="pl-4">Name</TableHead>
               <TableHead>Username</TableHead>
@@ -186,7 +186,7 @@ export function UserManager({ currentUserId }: { currentUserId: string }) {
             {formError && <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-destructive">{formError}</p>}
             <DialogFooter>
               <Button type="button" variant="outline" disabled={busy} onClick={() => setCreateOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={busy}>{busy ? "Adding..." : "Add User"}</Button>
+              <Button type="submit" disabled={busy}>{busy ? "Adding..." : "Add user"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

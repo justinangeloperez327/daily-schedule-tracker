@@ -96,7 +96,7 @@ export function ResourceChecklist({
                   (assigned ? "cursor-not-allowed border-border bg-muted/70 opacity-60" :
                     item.invalid ? "cursor-not-allowed border-amber-200 bg-amber-50 opacity-75" :
                       pickedId === item.value
-                        ? "cursor-grab border-[#365F91] bg-[#EAF2FC] ring-1 ring-[#365F91]/20 active:cursor-grabbing"
+                        ? "cursor-grab border-steel bg-[#EAF2FC] ring-1 ring-steel/20 active:cursor-grabbing"
                         : "cursor-grab border-border bg-white hover:border-[#9DB5D1] hover:bg-[#EAF2FC] active:cursor-grabbing")}
               >
                 <span className="min-w-0 flex-1">

@@ -98,36 +98,36 @@ export function ScheduleTracker() {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+    <main className="page">
       <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Schedules</h1>
+          <h1 className="page-title">Schedules</h1>
         </div>
-        <Button asChild className="h-10 w-full px-4 sm:w-auto">
-          <Link href="/schedules/new"><Plus className="size-4" /> Create Schedule</Link>
+        <Button asChild className="w-full sm:w-auto">
+          <Link href="/schedules/new"><Plus className="size-4" /> Create schedule</Link>
         </Button>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border bg-white px-5 py-4">
-          <p className="text-xs font-medium text-muted-foreground">Schedules</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums">{sheets.length}</p>
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4">
+        <div className="surface flex items-center justify-between gap-3 px-4 py-3">
+          <p className="text-[13px] font-medium text-muted-foreground">Schedules</p>
+          <p className="text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{sheets.length}</p>
         </div>
-        <div className="rounded-xl border bg-white px-5 py-4">
-          <p className="text-xs font-medium text-muted-foreground">Jobs planned</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums">{sheets.reduce((sum, sheet) => sum + sheet.jobs, 0)}</p>
+        <div className="surface flex items-center justify-between gap-3 px-4 py-3">
+          <p className="text-[13px] font-medium text-muted-foreground">Jobs planned</p>
+          <p className="text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{sheets.reduce((sum, sheet) => sum + sheet.jobs, 0)}</p>
         </div>
-        <div className="col-span-2 rounded-xl border bg-white px-4 py-3 sm:col-span-1 sm:px-5 sm:py-4">
-          <p className="text-xs font-medium text-muted-foreground">Team dispatches</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums">{sheets.reduce((sum, sheet) => sum + sheet.teamDispatches, 0)}</p>
+        <div className="surface flex items-center justify-between gap-3 px-4 py-3 col-span-2 sm:col-span-1">
+          <p className="text-[13px] font-medium text-muted-foreground">Team dispatches</p>
+          <p className="text-xl font-semibold tabular-nums tracking-[-0.02em] text-primary">{sheets.reduce((sum, sheet) => sum + sheet.teamDispatches, 0)}</p>
         </div>
       </div>
 
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
-      <section className="min-w-0 rounded-xl border border-border bg-white shadow-[0_2px_16px_rgba(16,24,40,0.025)]">
-        <div className="flex flex-col items-stretch justify-between gap-3 border-b border-border px-3 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:px-6">
+      <section className="min-w-0 surface">
+        <div className="flex flex-col items-stretch justify-between gap-3 border-b border-border px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
           <div>
-            <h2 className="text-base font-semibold">Schedule register</h2>
+            <h2 className="text-[15px] font-semibold text-primary">Schedule register</h2>
             <p className="mt-1 text-xs text-muted-foreground">One record contains multiple job dispatch rows.</p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
@@ -145,7 +145,7 @@ export function ScheduleTracker() {
                 value={density}
                 onChange={(event) => setDensity(event.target.value as "comfortable" | "compact")}
                 aria-label="Schedule table density"
-                className="h-9 rounded-md border border-input bg-white px-2 text-sm text-foreground"
+                className="h-9 rounded-lg border border-input bg-white pl-3 text-sm text-foreground"
               >
                 <option value="comfortable">Comfortable</option>
                 <option value="compact">Compact</option>
@@ -158,7 +158,7 @@ export function ScheduleTracker() {
           Scroll the table sideways to see every schedule column.
         </p>
         <Table className="min-w-[840px] table-fixed">
-          <TableHeader className="bg-[#f0f5fa]">
+          <TableHeader className="bg-[var(--table-head)]">
             <TableRow className="h-9">
               {([
                 ["date", "Schedule date", "w-[24%] pl-4"],
@@ -218,7 +218,7 @@ export function ScheduleTracker() {
                     </p>
                     {!loading && !dateFilter && !search && (
                       <Button variant="outline" size="sm" className="mt-2" asChild>
-                        <Link href="/schedules/new"><Plus /> Create Schedule</Link>
+                        <Link href="/schedules/new"><Plus /> Create schedule</Link>
                       </Button>
                     )}
                   </div>

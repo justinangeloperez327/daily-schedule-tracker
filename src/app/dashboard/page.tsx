@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarPlus, CheckCircle2, ClipboardPlus, CircleAlert } from "lucide-react";
+import { ArrowRight, CalendarPlus, CheckCircle2, ClipboardCheck, ClipboardPlus, CircleAlert, FolderKanban, HardHat, Truck } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { siteToday } from "@/lib/site-date";
@@ -13,28 +14,46 @@ export const dynamic = "force-dynamic";
 
 const MILESTONES_PER_ITEM = 5;
 
-function Tile({ label, value, sub, tone, href }: {
+function Tile({ label, value, sub, tone, href, icon: Icon }: {
   label: string; value: React.ReactNode; sub: React.ReactNode; tone?: "warn" | "ok"; href?: string;
+  icon: React.ComponentType<{ className?: string }>;
 }) {
   const body = (
     <>
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-semibold tabular-nums text-primary">{value}</p>
-      <p className={cn("mt-1 truncate text-xs", tone === "warn" ? "text-amber-700" : tone === "ok" ? "text-emerald-700" : "text-muted-foreground")}>{sub}</p>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-[13px] font-medium text-muted-foreground">{label}</span>
+        <span className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-[#eef4fb] text-brand ring-1 ring-inset ring-[#dce8f6] sm:flex">
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
+      </span>
+      <span className="mt-1.5 block text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-primary">{value}</span>
+      <span className={cn("mt-2.5 flex items-center gap-1.5 truncate text-xs",
+        tone === "warn" ? "text-amber-700" : tone === "ok" ? "text-emerald-700" : "text-muted-foreground")}>
+        {tone && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />}
+        {sub}
+      </span>
     </>
   );
-  const className = "block min-w-0 rounded-xl border border-border bg-white px-5 py-4";
+  const className = "surface block min-w-0 px-4 py-3.5 sm:px-5 sm:py-4";
   return href
-    ? <Link href={href} className={className + " transition-colors hover:border-[#BFD5EE] hover:bg-[#FBFDFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"}>{body}</Link>
+    ? <Link href={href} className={className + " group transition-[border-color,box-shadow] duration-150 hover:border-[#c9d8ea] hover:shadow-[var(--shadow-raised)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"}>{body}</Link>
     : <div className={className}>{body}</div>;
+}
+
+function CardLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-brand hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30">
+      {children} <ArrowRight className="size-3.5" aria-hidden="true" />
+    </Link>
+  );
 }
 
 function Card({ title, action, children, className }: {
   title: string; action?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
   return (
-    <section className={cn("min-w-0 rounded-xl border border-border bg-white", className)}>
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+    <section className={cn("surface min-w-0 overflow-hidden", className)}>
+      <div className="flex h-12 items-center justify-between gap-3 border-b border-border px-5">
         <h2 className="text-sm font-semibold text-primary">{title}</h2>
         {action}
       </div>
@@ -118,44 +137,44 @@ export default async function DashboardPage() {
   const trackerRows = [...trackers.values()].sort((a, b) => b.updated - a.updated).slice(0, 6);
 
   return (
-    <main className="w-full min-w-0 px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+    <main className="page">
       <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="technical-eyebrow mb-1.5">{dateLabel(today).toUpperCase()}</p>
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">
+          <p className="technical-eyebrow mb-1">{dateLabel(today)}</p>
+          <h1 className="page-title">
             Welcome back, {user.name.split(" ")[0]}
           </h1>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-          <Link href="/schedules/new" className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input bg-white px-4 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">
+          <Link href="/schedules/new" className={buttonVariants({ variant: "outline" })}>
             <CalendarPlus className="size-4" aria-hidden="true" /> Create schedule
           </Link>
-          <Link href="/site-reports/new" className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">
+          <Link href="/site-reports/new" className={buttonVariants()}>
             <ClipboardPlus className="size-4" aria-hidden="true" /> New site report
           </Link>
         </div>
       </div>
 
-      <section aria-label="Today at a glance" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Today at a glance" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Tile label="Jobs dispatched today" value={dispatchedProjects.size}
           sub={jobs.length + " team dispatch" + (jobs.length === 1 ? "" : "es")}
-          href={schedules[0] ? "/schedules/" + schedules[0].id : "/schedules"} />
-        <Tile label="Site reports today" value={<>{reportedProjects}<span className="text-base font-normal text-muted-foreground"> / {dispatchedProjects.size}</span></>}
+          href={schedules[0] ? "/schedules/" + schedules[0].id : "/schedules"} icon={Truck} />
+        <Tile label="Site reports today" value={<>{reportedProjects}<span className="text-lg font-medium text-[#9aa7b8]"> / {dispatchedProjects.size}</span></>}
           sub={dispatchedProjects.size === 0 ? "Nothing dispatched" : missingReports ? missingReports + " still missing" : "All jobs reported"}
-          tone={dispatchedProjects.size === 0 ? undefined : missingReports ? "warn" : "ok"} href="/site-reports" />
-        <Tile label="Labour reported today" value={labourToday} sub={otToday + " OT hours"} />
-        <Tile label="Active projects" value={activeProjects} sub={"of " + projects.length + " projects · " + activeEmployees + " active employees"} href="/projects" />
+          tone={dispatchedProjects.size === 0 ? undefined : missingReports ? "warn" : "ok"} href="/site-reports" icon={ClipboardCheck} />
+        <Tile label="Labour reported today" value={labourToday} sub={otToday + " OT hours"} icon={HardHat} />
+        <Tile label="Active projects" value={activeProjects} sub={"of " + projects.length + " projects · " + activeEmployees + " active employees"} href="/projects" icon={FolderKanban} />
       </section>
 
-      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
         <Card title="Today's dispatch" action={jobs.length > 0 && schedules[0] && (
-          <Link href={"/schedules/" + schedules[0].id} className="text-xs font-medium text-[#365F91] hover:underline">Open schedule</Link>
+          <CardLink href={"/schedules/" + schedules[0].id}>Open schedule</CardLink>
         )}>
           {jobs.length === 0 ? (
             <div className="px-5 py-12 text-center">
               <p className="text-sm font-medium">No schedule for today</p>
               <p className="mt-1 text-xs text-muted-foreground">Create today&apos;s schedule to dispatch crews.</p>
-              <Link href="/schedules/new" className="mt-4 inline-flex h-9 items-center gap-2 rounded-md border border-input bg-white px-3 text-sm font-medium text-primary hover:bg-accent">
+              <Link href="/schedules/new" className={buttonVariants({ variant: "outline", className: "mt-4" })}>
                 <CalendarPlus className="size-4" aria-hidden="true" /> Create schedule
               </Link>
             </div>
@@ -166,7 +185,7 @@ export default async function DashboardPage() {
                 return (
                   <li key={job.id} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <p className="font-mono text-xs font-semibold text-[#365F91]">{job.project.jobNo || "No Job No."}</p>
+                      <p className="font-mono text-xs font-medium text-steel">{job.project.jobNo || "No Job No."}</p>
                       <p className="truncate text-sm font-medium">{job.project.name || job.project.clientName || "Unnamed project"}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {job.shift} · {timeLabel(job.timeIn)}–{timeLabel(job.timeOut)} · {job._count.foremen} foreman · {job._count.labours} labour · {job._count.equipments} equipment
@@ -188,7 +207,7 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card title="Recent site reports" action={<Link href="/site-reports" className="text-xs font-medium text-[#365F91] hover:underline">View all</Link>}>
+        <Card title="Recent site reports" action={<CardLink href="/site-reports">View all</CardLink>}>
           {recentReports.length === 0 ? (
             <p className="px-5 py-12 text-center text-sm text-muted-foreground">No site reports submitted yet.</p>
           ) : (
@@ -210,7 +229,7 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card title="Tracker progress" className="xl:col-span-2" action={<Link href="/projects" className="text-xs font-medium text-[#365F91] hover:underline">Projects</Link>}>
+        <Card title="Tracker progress" className="xl:col-span-2" action={<CardLink href="/projects">Projects</CardLink>}>
           {trackerRows.length === 0 ? (
             <p className="px-5 py-10 text-center text-sm text-muted-foreground">
               No trackers started yet. Open a Substation, Bus Shelter or Guardrail project to start one.
@@ -229,8 +248,8 @@ export default async function DashboardPage() {
                           {trackerTypeLabels[row.type as TrackerType] ?? row.type} · {row.items} item{row.items === 1 ? "" : "s"} · {row.approved} WIR approved
                         </span>
                       </span>
-                      <span className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={row.label + " progress"}>
-                        <span className="block h-full rounded-full bg-[#365F91]" style={{ width: percent + "%" }} />
+                      <span className="h-2 overflow-hidden rounded-full bg-[#e8edf4]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={row.label + " progress"}>
+                        <span className="block h-full rounded-full bg-gradient-to-r from-[#2f6fb3] to-[#4b8bd0]" style={{ width: percent + "%" }} />
                       </span>
                       <span className="font-mono text-xs tabular-nums text-muted-foreground sm:w-12 sm:text-right">{percent}%</span>
                     </Link>

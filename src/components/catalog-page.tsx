@@ -73,7 +73,7 @@ const stickyEdgeShadow = "shadow-[inset_-1px_0_0_var(--border)]";
 
 // Small muted caps in the body font, sticky so headings stay visible while scrolling.
 const headClass =
-  "sticky top-0 z-20 h-10 whitespace-nowrap bg-[#f6f8fb] px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.06em] text-[#475569] shadow-[inset_0_-1px_0_var(--border)]";
+  "sticky top-0 z-20 h-10 whitespace-nowrap bg-[var(--table-head)] px-4 py-2 text-[11px] font-semibold tracking-[0.06em] text-[#5d6b7e] shadow-[inset_0_-1px_0_var(--border)]";
 
 // Quick row actions: shown on hover or keyboard focus, always shown on touch screens.
 const hoverActionsClass =
@@ -297,10 +297,10 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-4 sm:px-5 lg:px-6 lg:pt-6">
+    <main className="page">
       <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">
+          <h1 className="page-title">
             {config.title}
           </h1>
         </div>
@@ -310,7 +310,6 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
             <Button
               type="button"
               variant="outline"
-              className="h-10"
               onClick={exportExcel}
               disabled={exporting || loading || matches.length === 0}
               title={"Download the " + matches.length + " " + (matches.length === 1 ? "project" : "projects") + " the table shows"}
@@ -318,18 +317,18 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
               <Download /> {exporting ? "Exporting…" : "Export Excel"}
             </Button>
           )}
-          <Button className="h-10" onClick={addNew}>
-            <Plus /> Add {config.singular}
+          <Button onClick={addNew}>
+            <Plus /> Add {config.singular.toLowerCase()}
           </Button>
         </div>
       </div>
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
       {notice && <p role="status" className="mb-4 text-sm text-foreground">{notice}</p>}
-      <section className="min-w-0 rounded-xl border border-border bg-white shadow-[0_2px_16px_rgba(16,24,40,0.025)]">
-        <div className="flex flex-col items-stretch justify-between gap-3 border-b border-border px-3 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:px-6">
+      <section className="min-w-0 surface">
+        <div className="flex flex-col items-stretch justify-between gap-3 border-b border-border px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
           <div>
-            <h2 className="text-base font-semibold">{config.title} directory</h2>
-            <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+            <h2 className="text-[15px] font-semibold text-primary">{config.title} directory</h2>
+            <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
               {matches.length} {matches.length === 1 ? "record" : "records"}
               {(query.trim() || activeFilters.length > 0 || clientFilter) && (
                 <span>
@@ -353,8 +352,8 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                   setFilters((current) => ({ ...current, [filter.key]: value || undefined }));
                   setPage(1);
                 }}
-                className={"h-9 w-full min-w-0 rounded-md border bg-white px-2 text-sm sm:w-[170px] " +
-                  (filters[filter.key] ? "border-[#365F91] text-primary" : "border-input text-foreground")}
+                className={"h-9 w-full min-w-0 rounded-lg border bg-white pl-3 text-sm sm:w-[170px] " +
+                  (filters[filter.key] ? "border-steel text-primary" : "border-input text-foreground")}
               >
                 <option value="">{filter.all}</option>
                 {options?.values.map((value) => <option key={value} value={value}>{value}</option>)}
@@ -402,12 +401,12 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
         </p>
         <Table
           className={kind === "projects"
-            ? "min-w-[1150px] table-fixed"
+            ? "min-w-[1100px] table-fixed"
             : kind === "equipments" ? "min-w-[760px] table-auto"
               : kind === "clients" ? "min-w-[480px] table-auto" : "min-w-[960px] table-auto"}
           containerClassName={kind === "projects" ? "max-h-[calc(100dvh-15rem)] overflow-y-auto" : undefined}
         >
-          <TableHeader className="bg-[#f6f8fb]">
+          <TableHeader className="bg-[var(--table-head)]">
             <TableRow className="h-10">
               {visibleFields.map((field) => (
                 <SortableTableHead
@@ -480,7 +479,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                           <span className="truncate">{value}</span>
                         </span>
                       ) : field.key === "jobNo" || field.key === "soNo" ? (
-                        <span className="block truncate font-mono text-[13px] text-[#365F91]">{value}</span>
+                        <span className="block truncate font-mono text-[13px] text-steel">{value}</span>
                       ) : field.key === "clientName" ? (
                         <Link
                           href={"/projects?client=" + encodeURIComponent(value.trim())}

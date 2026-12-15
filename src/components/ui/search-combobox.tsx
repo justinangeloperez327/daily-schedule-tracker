@@ -207,7 +207,7 @@ export function SearchCombobox({ label, value, onValueChange, options, placehold
           }
         }}
         className={cn(
-          "h-10 w-full min-w-0 rounded-md border border-input bg-background pl-9 pr-9 text-sm",
+          "h-10 w-full min-w-0 rounded-lg border border-input bg-white pl-9 pr-9 text-sm shadow-[0_1px_1px_rgba(16,32,56,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-[#b9c6d6]",
           "text-foreground outline-none placeholder:text-muted-foreground",
           "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
           "disabled:cursor-not-allowed disabled:opacity-50"
@@ -252,7 +252,7 @@ export function SearchCombobox({ label, value, onValueChange, options, placehold
                         <HighlightMatch text={option.project.jobNo} query={query} />
                       </span>
                       <span className={"block break-words text-[13px] leading-5 " +
-                        (option.project.hasName ? "font-medium text-foreground" : "font-medium text-[#365F91]")}>
+                        (option.project.hasName ? "font-medium text-foreground" : "font-medium text-steel")}>
                         <HighlightMatch
                           text={option.project.hasName ? option.project.projectName : option.project.clientName}
                           query={query}

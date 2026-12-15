@@ -15,7 +15,7 @@ const REFRESH_MS = 60_000;
 
 const kindIcon: Record<NotificationKind, { icon: React.ComponentType<{ className?: string }>; tone: string }> = {
   missing_report: { icon: ClipboardX, tone: "bg-amber-50 text-amber-700" },
-  new_report: { icon: ClipboardCheck, tone: "bg-[#EAF2FC] text-[#365F91]" },
+  new_report: { icon: ClipboardCheck, tone: "bg-[#EAF2FC] text-steel" },
   wir_issue: { icon: AlertTriangle, tone: "bg-red-50 text-red-700" },
 };
 
@@ -72,7 +72,7 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-label={feed.unread ? "Notifications, " + feed.unread + " unread" : "Notifications"}
         title="Notifications"
-        className="relative inline-flex size-10 items-center justify-center rounded-md border border-input text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        className="relative inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
       >
         <Bell className="size-[18px]" aria-hidden="true" />
         {feed.unread > 0 && (
@@ -115,7 +115,7 @@ export function NotificationBell() {
                             <span className={cn("text-sm leading-5", item.unread ? "font-semibold text-foreground" : "font-medium text-foreground")}>
                               {item.title}
                             </span>
-                            {item.unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#365F91]" aria-label="Unread" />}
+                            {item.unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-steel" aria-label="Unread" />}
                           </span>
                           <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.body}</span>
                           <span className="mt-1 block font-mono text-[10px] text-muted-foreground">{timeAgo(item.at)}</span>

@@ -59,13 +59,13 @@ export function ProfileForm({ user }: { user: AuthUser }) {
   }
 
   return (
-    <main className="w-full min-w-0 px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
-      <div className="mb-6">
-        <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Profile</h1>
+    <main className="page">
+      <div className="mb-4">
+        <h1 className="page-title">Profile</h1>
       </div>
-      <div className="grid max-w-4xl gap-5 lg:grid-cols-2">
-        <form onSubmit={saveName} noValidate className="space-y-4 rounded-xl border border-border bg-white p-5 sm:p-6">
-          <h2 className="text-base font-semibold">Account</h2>
+      <div className="grid max-w-4xl gap-4 lg:grid-cols-2">
+        <form onSubmit={saveName} noValidate className="space-y-4 surface p-5 sm:p-6">
+          <h2 className="text-[15px] font-semibold text-primary">Account</h2>
           <div className="space-y-1.5">
             <Label htmlFor="profile-name">Full name</Label>
             <Input id="profile-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -79,8 +79,8 @@ export function ProfileForm({ user }: { user: AuthUser }) {
             <Save /> {savingName ? "Saving..." : "Save name"}
           </Button>
         </form>
-        <form onSubmit={savePassword} noValidate className="space-y-4 rounded-xl border border-border bg-white p-5 sm:p-6">
-          <h2 className="text-base font-semibold">Change password</h2>
+        <form onSubmit={savePassword} noValidate className="space-y-4 surface p-5 sm:p-6">
+          <h2 className="text-[15px] font-semibold text-primary">Change password</h2>
           <div className="space-y-1.5">
             <Label htmlFor="current-password">Current password</Label>
             <Input id="current-password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />

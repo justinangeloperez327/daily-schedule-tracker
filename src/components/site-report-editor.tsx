@@ -39,7 +39,7 @@ function blankRows<T>(count: number, make: () => T) {
   return Array.from({ length: count }, make);
 }
 
-const selectClass = "h-10 w-full min-w-0 rounded-md border border-input bg-white px-2.5 text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50";
+const selectClass = "h-10 w-full min-w-0 rounded-lg border border-input bg-white pl-3 text-sm tabular-nums disabled:opacity-50";
 
 export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId?: string; initialProjectId?: string }) {
   const router = useRouter();
@@ -212,13 +212,13 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
   const employeeById = new Map(employees.map((employee) => [employee.id, employee]));
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pt-6 sm:px-6 lg:px-8 2xl:px-10">
-      <Link href="/site-reports" className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Site reports
+    <main className="page pb-0">
+      <Link href="/site-reports" className="back-link">
+        <ArrowLeft className="size-4" aria-hidden="true" /> Site reports
       </Link>
       <div className="mb-6">
-        <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">
-          {reportId ? "Edit Site Daily Report" : "New Site Daily Report"}
+        <h1 className="page-title">
+          {reportId ? "Edit site report" : "New site report"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {meta
@@ -229,7 +229,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
       </div>
 
       {loading ? (
-        <div className="mb-12 rounded-xl border bg-white px-4 py-12 text-center text-sm text-muted-foreground">Loading report and directories...</div>
+        <div className="mb-12 surface px-4 py-12 text-center text-sm text-muted-foreground">Loading report and directories...</div>
       ) : (
         <div className="space-y-5">
           {/* 1. Job & date */}
@@ -287,7 +287,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
                 report on this date. Check their hours aren&apos;t counted twice. You can still submit.
               </p>
             )}
-            <div className={"hidden gap-x-2 border-b border-border pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.045em] text-[#50677f] md:grid " + LABOUR_GRID}>
+            <div className={"hidden gap-x-2 border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5d6b7e] md:grid " + LABOUR_GRID}>
               <span>#</span><span>Employee</span><span>Time in</span><span>Time out</span><span className="text-right">Hours</span><span>OT hours</span><span />
             </div>
             <ol className="divide-y divide-border/80">
@@ -344,7 +344,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
               })}
             </ol>
             <button type="button" onClick={addLabour} disabled={disabled || labours.length >= 200}
-              className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed border-input text-sm font-medium text-[#365F91] hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50">
+              className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed border-input text-sm font-medium text-steel hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50">
               <Plus className="size-4" aria-hidden="true" /> Add labour
             </button>
           </FormSection>
@@ -352,7 +352,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
           {/* 3. Equipment */}
           <FormSection step={3} icon={Truck} title="Equipment"
             description={"Optional. " + filledVehicles.length + " vehicle" + (filledVehicles.length === 1 ? "" : "s") + " selected."}>
-            <div className={"hidden gap-x-2 border-b border-border pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.045em] text-[#50677f] md:grid " + EQUIPMENT_GRID}>
+            <div className={"hidden gap-x-2 border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5d6b7e] md:grid " + EQUIPMENT_GRID}>
               <span>#</span><span>Vehicle no.</span><span>Description</span><span />
             </div>
             <ol className="divide-y divide-border/80">
@@ -382,7 +382,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
             </ol>
             <button type="button" disabled={disabled || vehicles.length >= 100}
               onClick={() => setVehicles((current) => [...current, equipmentRow()])}
-              className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed border-input text-sm font-medium text-[#365F91] hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50">
+              className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed border-input text-sm font-medium text-steel hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50">
               <Plus className="size-4" aria-hidden="true" /> Add vehicle
             </button>
           </FormSection>
@@ -439,7 +439,7 @@ function FormSection({ step, icon: Icon, title, description, aside, children }: 
   children: React.ReactNode;
 }) {
   return (
-    <section className="min-w-0 rounded-xl border border-border bg-white p-4 sm:p-6">
+    <section className="min-w-0 surface p-4 sm:p-6">
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-xs font-semibold text-white">{step}</span>
