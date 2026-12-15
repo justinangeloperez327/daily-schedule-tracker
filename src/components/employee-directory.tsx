@@ -244,12 +244,10 @@ export function EmployeeDirectory() {
   const padding = density === "comfortable" ? "px-4 py-0.5" : "px-4 py-0";
 
   return (
-    <main className="min-h-[calc(100vh-64px)] w-full min-w-0 bg-background px-3 pb-12 pt-6 sm:px-6 lg:px-8 2xl:px-10 lg:pt-12">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    <main className="min-h-[calc(100vh-64px)] w-full min-w-0 bg-background px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div>
-          <p className="technical-eyebrow mb-1.5">MASTER DATA / EMPLOYEES</p>
-          <h1 className="text-[27px] font-semibold tracking-[-0.04em] text-primary sm:text-[32px]">Employees</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Employee register with designations, locations and joining details.</p>
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Employees</h1>
         </div>
         <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
           <ImportExcelDialog kind="employees" onImported={onImported} />

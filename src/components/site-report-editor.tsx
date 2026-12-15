@@ -217,8 +217,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
         <ArrowLeft className="size-4" /> Site reports
       </Link>
       <div className="mb-6">
-        <p className="technical-eyebrow mb-1.5">OPERATIONS / SITE DAILY REPORT</p>
-        <h1 className="text-[28px] font-semibold tracking-tight text-primary">
+        <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">
           {reportId ? "Edit Site Daily Report" : "New Site Daily Report"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

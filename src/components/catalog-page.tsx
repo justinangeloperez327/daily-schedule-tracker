@@ -297,14 +297,12 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-6 sm:px-5 lg:px-6 lg:pt-8">
-      <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-4 sm:px-5 lg:px-6 lg:pt-6">
+      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
         <div>
-          <p className="technical-eyebrow mb-1.5">{"MASTER DATA / " + config.title.toUpperCase()}</p>
-          <h1 className="text-[27px] font-semibold tracking-[-0.04em] text-primary sm:text-[32px]">
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">
             {config.title}
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{config.subtitle}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <ImportExcelDialog kind={kind} onImported={onImported} />

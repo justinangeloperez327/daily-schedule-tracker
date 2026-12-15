@@ -98,14 +98,10 @@ export function ScheduleTracker() {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-6 sm:px-6 lg:px-8 2xl:px-10 lg:pt-12">
-      <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
         <div>
-          <p className="technical-eyebrow mb-1.5">OPERATIONS / SCHEDULES</p>
-          <h1 className="text-[27px] font-semibold tracking-[-0.04em] text-primary sm:text-[32px]">Schedules</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Manage daily work plans and dispatch teams in one register.
-          </p>
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Schedules</h1>
         </div>
         <Button asChild className="h-10 w-full px-4 sm:w-auto">
           <Link href="/schedules/new"><Plus className="size-4" /> Create Schedule</Link>

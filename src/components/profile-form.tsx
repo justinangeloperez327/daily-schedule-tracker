@@ -59,11 +59,9 @@ export function ProfileForm({ user }: { user: AuthUser }) {
   }
 
   return (
-    <main className="w-full min-w-0 px-3 pb-12 pt-6 sm:px-6 lg:px-8 2xl:px-10 lg:pt-10">
+    <main className="w-full min-w-0 px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
       <div className="mb-6">
-        <p className="technical-eyebrow mb-1.5">ACCOUNT / PROFILE</p>
-        <h1 className="text-[27px] font-semibold tracking-[-0.04em] text-primary sm:text-[32px]">Profile</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">Your account details and password.</p>
+        <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Profile</h1>
       </div>
       <div className="grid max-w-4xl gap-5 lg:grid-cols-2">
         <form onSubmit={saveName} noValidate className="space-y-4 rounded-xl border border-border bg-white p-5 sm:p-6">

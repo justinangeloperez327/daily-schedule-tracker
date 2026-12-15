@@ -77,12 +77,10 @@ export function UserManager({ currentUserId }: { currentUserId: string }) {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-6 sm:px-6 lg:px-8 2xl:px-10 lg:pt-12">
-      <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="technical-eyebrow mb-1.5">ADMINISTRATION / USERS</p>
-          <h1 className="text-[27px] font-semibold tracking-[-0.04em] text-primary sm:text-[32px]">Users</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Manage who can sign in to the tracker.</p>
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">Users</h1>
         </div>
         <Button className="h-10 w-full sm:w-auto" onClick={() => { setCreateOpen(true); setFormError(""); }}>
           <Plus /> Add User

@@ -68,7 +68,7 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
           <p className="technical-eyebrow mb-2">
             PROJECT{project.subCategory ? " / " + project.subCategory : ""}
           </p>
-          <h1 className="break-words text-2xl font-semibold leading-tight tracking-[-0.03em] text-primary sm:text-[28px] [overflow-wrap:anywhere]">
+          <h1 className="break-words text-xl font-semibold leading-tight tracking-[-0.02em] text-primary [overflow-wrap:anywhere]">
             {project.name || "Unnamed project"}
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">

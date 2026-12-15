@@ -81,46 +81,34 @@ function SidebarNav({ user, pathname, onNavigate, collapsed = false }: {
   user: AuthUser; pathname: string; onNavigate?: () => void; collapsed?: boolean;
 }) {
   return (
-    <nav aria-label="Main navigation" className={cn("flex-1 overflow-y-auto overflow-x-hidden py-4", collapsed ? "space-y-3 px-2" : "space-y-5 px-3")}>
-      {groups.filter((group) => !group.adminOnly || user.role === "admin").map((group, index) => (
-        <div key={group.label}>
-          {collapsed ? (
-            <>
-              <p className="sr-only">{group.label}</p>
-              {index > 0 && <div aria-hidden="true" className="mx-2 mb-3 border-t border-border" />}
-            </>
-          ) : (
-            <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#475569]">{group.label}</p>
-          )}
-          <ul className="space-y-0.5">
-            {group.items.map(({ href, label, icon: Icon }) => {
-              const active = isActive(pathname, href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    aria-label={collapsed ? label : undefined}
-                    title={collapsed ? label : undefined}
-                    className={cn(
-                      "relative flex h-9 items-center rounded-md text-sm",
-                      collapsed ? "justify-center px-0" : "gap-2.5 px-3",
-                      " font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
-                      active
-                        ? "bg-accent text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-[#365F91]"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    <Icon className={cn("size-4 shrink-0", active ? "text-[#365F91]" : "")} />
-                    {!collapsed && label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+    <nav aria-label="Main navigation" className={cn("flex-1 overflow-y-auto overflow-x-hidden py-3", collapsed ? "px-2" : "px-3")}>
+      <ul className="space-y-0.5">
+        {groups.filter((group) => !group.adminOnly || user.role === "admin").flatMap((group) => group.items).map(({ href, label, icon: Icon }) => {
+          const active = isActive(pathname, href);
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                aria-label={collapsed ? label : undefined}
+                title={collapsed ? label : undefined}
+                className={cn(
+                  "relative flex h-9 items-center rounded-md text-sm",
+                  collapsed ? "justify-center px-0" : "gap-2.5 px-3",
+                  " font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+                  active
+                    ? "bg-accent text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-[#365F91]"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <Icon className={cn("size-4 shrink-0", active ? "text-[#365F91]" : "")} />
+                {!collapsed && label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

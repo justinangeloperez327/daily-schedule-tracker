@@ -118,14 +118,13 @@ export default async function DashboardPage() {
   const trackerRows = [...trackers.values()].sort((a, b) => b.updated - a.updated).slice(0, 6);
 
   return (
-    <main className="w-full min-w-0 px-3 pb-12 pt-6 sm:px-6 lg:px-8 2xl:px-10 lg:pt-8">
-      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+    <main className="w-full min-w-0 px-3 pb-12 pt-4 sm:px-6 lg:px-8 2xl:px-10 lg:pt-6">
+      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="technical-eyebrow mb-1.5">{dateLabel(today).toUpperCase()}</p>
-          <h1 className="text-[27px] font-semibold tracking-[-0.04em] text-primary sm:text-[32px]">
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-primary">
             Welcome back, {user.name.split(" ")[0]}
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Today&apos;s dispatch, site reports and tracker progress.</p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Link href="/schedules/new" className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input bg-white px-4 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">
