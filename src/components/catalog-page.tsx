@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Eye, Pencil, Plus, Search } from "lucide-react";
+import { ClipboardList, Eye, Pencil, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -33,19 +33,47 @@ const tableLabels: Record<string, string> = { projectInCharge: "In charge" };
 
 // Project name has no fixed width, so it takes all the room the other columns leave.
 const projectColumnClass: Record<string, string> = {
-  jobNo: "w-[184px]",
-  clientName: "w-[220px]",
-  mainCategory: "w-[164px]",
-  subCategory: "w-[164px]",
+  jobNo: "w-[124px]",
+  clientName: "w-[180px]",
+  mainCategory: "w-[148px]",
+  subCategory: "w-[150px]",
   status: "w-[124px]",
-  projectInCharge: "w-[128px]",
+  projectInCharge: "w-[132px]",
 };
+
+// Text columns that wrap onto a second line instead of being cut off.
+const wrappingProjectColumns = new Set(["clientName", "mainCategory", "subCategory", "projectInCharge"]);
+
+// Quick filters shown next to the search box on the Projects directory.
+const projectFilters = [
+  { key: "status", label: "Status", all: "All statuses" },
+  { key: "mainCategory", label: "Main category", all: "All categories" },
+  { key: "projectInCharge", label: "In charge", all: "Everyone" },
+] as const;
+type ProjectFilterKey = (typeof projectFilters)[number]["key"];
+const EMPTY_FILTER = "__empty__";
+
+// What an empty project cell says, so blank rows don't look broken.
+const projectEmptyLabel: Record<string, string> = {
+  status: "No status",
+  projectInCharge: "Unassigned",
+};
+
+/** Capitalise words typed all in lowercase ("eyad" -> "Eyad"). Display only; stored data is unchanged. */
+function displayPersonName(value: string) {
+  return value.replace(/\b[a-z][a-z'-]*\b/g, (word) => word[0].toUpperCase() + word.slice(1));
+}
+
+function filterValue(record: CatalogRow, key: string) {
+  const value = getValue(record, key).trim();
+  return key === "projectInCharge" ? displayPersonName(value) : value;
+}
 const stickyProjectColumn = "jobNo";
 const stickyEdgeShadow = "shadow-[inset_-1px_0_0_var(--border)]";
 
 // Small muted caps in the body font, sticky so headings stay visible while scrolling.
 const headClass =
-  "sticky top-0 z-20 h-10 whitespace-nowrap bg-[#f6f8fb] px-4 py-2 font-sans text-[11px] font-medium tracking-[0.06em] text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]";
+  "sticky top-0 z-20 h-10 whitespace-nowrap bg-[#f6f8fb] px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.06em] text-[#475569] shadow-[inset_0_-1px_0_var(--border)]";
 
 // Quick row actions: shown on hover or keyboard focus, always shown on touch screens.
 const hoverActionsClass =
@@ -63,6 +91,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const [filters, setFilters] = React.useState<Partial<Record<ProjectFilterKey, string>>>({});
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [sort, setSort] = React.useState<{ key: string; direction: TableSortDirection }>(() => ({
@@ -96,12 +125,38 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
     return () => { alive = false; };
   }, [kind]);
 
+  const activeFilters = kind === "projects"
+    ? projectFilters.filter((filter) => filters[filter.key])
+    : [];
+  const filterOptions = React.useMemo(() => {
+    const options: Partial<Record<ProjectFilterKey, { values: string[]; hasEmpty: boolean }>> = {};
+    if (kind !== "projects") return options;
+    for (const filter of projectFilters) {
+      const values = new Set<string>();
+      let hasEmpty = false;
+      for (const record of records) {
+        const value = filterValue(record, filter.key);
+        if (value) values.add(value); else hasEmpty = true;
+      }
+      options[filter.key] = {
+        values: [...values].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })),
+        hasEmpty,
+      };
+    }
+    return options;
+  }, [kind, records]);
+
   const matches = records
     .filter((record) =>
       !query.trim() || config.fields.some(
         (field) => getValue(record, field.key).toLowerCase().includes(query.trim().toLowerCase())
       )
     )
+    .filter((record) => activeFilters.every((filter) => {
+      const wanted = filters[filter.key];
+      const value = filterValue(record, filter.key);
+      return wanted === EMPTY_FILTER ? value === "" : value.toLowerCase() === wanted!.toLowerCase();
+    }))
     .sort((a, b) => {
       const isRate = kind === "equipments" && (sort.key === "ratePerDay" || sort.key === "ratePerHour");
       const aValue = getValue(a, sort.key);
@@ -208,7 +263,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
   }
 
   return (
-    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-6 sm:px-6 lg:px-8 2xl:px-10 lg:pt-12">
+    <main className="w-full min-w-0 max-w-none px-3 pb-12 pt-6 sm:px-5 lg:px-6 lg:pt-8">
       <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
         <div>
           <p className="technical-eyebrow mb-1.5">{"MASTER DATA / " + config.title.toUpperCase()}</p>
@@ -232,11 +287,44 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
             <h2 className="text-base font-semibold">{config.title} directory</h2>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">
               {matches.length} {matches.length === 1 ? "record" : "records"}
-              {query.trim() && <span> matching search · {records.length} total</span>}
+              {(query.trim() || activeFilters.length > 0) && (
+                <span>
+                  {" matching " + (query.trim() && activeFilters.length ? "search and filters" : query.trim() ? "search" : "filters")}
+                  {" · " + records.length + " total"}
+                </span>
+              )}
             </p>
           </div>
-          <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-          <div className="relative w-full min-w-0 sm:w-[260px]">
+          <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+          {kind === "projects" && projectFilters.map((filter) => {
+            const options = filterOptions[filter.key];
+            return (
+              <select
+                key={filter.key}
+                aria-label={"Filter by " + filter.label.toLowerCase()}
+                value={filters[filter.key] ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setFilters((current) => ({ ...current, [filter.key]: value || undefined }));
+                  setPage(1);
+                }}
+                className={"h-9 w-full min-w-0 rounded-md border bg-white px-2 text-sm sm:w-[170px] " +
+                  (filters[filter.key] ? "border-[#365F91] text-primary" : "border-input text-foreground")}
+              >
+                <option value="">{filter.all}</option>
+                {options?.values.map((value) => <option key={value} value={value}>{value}</option>)}
+                {options?.hasEmpty && (
+                  <option value={EMPTY_FILTER}>{projectEmptyLabel[filter.key] ?? "Not set"}</option>
+                )}
+              </select>
+            );
+          })}
+          {activeFilters.length > 0 && (
+            <Button type="button" variant="ghost" className="h-9 px-2.5" onClick={() => { setFilters({}); setPage(1); }}>
+              <X aria-hidden="true" /> Clear filters
+            </Button>
+          )}
+          <div className="relative w-full min-w-0 sm:w-[240px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               className="pl-9"
@@ -253,7 +341,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
         </p>
         <Table
           className={kind === "projects"
-            ? "min-w-[1300px] table-fixed"
+            ? "min-w-[1140px] table-fixed"
             : kind === "equipments" ? "min-w-[760px] table-auto" : "min-w-[960px] table-auto"}
           containerClassName={kind === "projects" ? "max-h-[calc(100dvh-15rem)] overflow-y-auto" : undefined}
         >
@@ -266,7 +354,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                   direction={sort.key === field.key ? sort.direction : undefined}
                   onSort={() => sortBy(field.key)}
                   className={headClass + " " + (kind === "projects"
-                    ? (projectColumnClass[field.key] ?? "") +
+                    ? "px-3 " + (projectColumnClass[field.key] ?? "") +
                       (field.key === stickyProjectColumn
                         ? " left-0 z-30 shadow-[inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]"
                         : "")
@@ -276,7 +364,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                 />
               ))}
               <TableHead
-                className={headClass + (kind === "projects" ? " w-[112px]" : " w-[78px] min-w-[78px]") + " text-right"}
+                className={headClass + (kind === "projects" ? " w-[96px]" : " w-[78px] min-w-[78px]") + " text-right"}
               >
                 Actions
               </TableHead>
@@ -306,7 +394,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                     key={field.key}
                     className={"py-1" +
                       (kind === "projects"
-                        ? " px-4 align-middle text-sm leading-5 text-[#50677F]" +
+                        ? " px-3 align-middle text-sm leading-5 text-[#50677F]" +
                           (field.key === stickyProjectColumn
                             ? " sticky left-0 z-10 bg-white transition-colors duration-150 group-hover:bg-[var(--table-hover)] " + stickyEdgeShadow
                             : "")
@@ -321,19 +409,22 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                         >
                           {value || "—"}
                         </Link>
+                      ) : !value.trim() ? (
+                        <span className="text-xs text-muted-foreground">{projectEmptyLabel[field.key] ?? "Not set"}</span>
                       ) : field.key === "status" ? (
-                        value ? (
-                          <span className={"inline-flex max-w-full items-center truncate rounded-full border px-2.5 py-0.5 text-xs font-medium " +
-                            projectStatusTone(value)}>
-                            {value}
-                          </span>
-                        ) : <span className="text-muted-foreground">—</span>
+                        <span className={"inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium " +
+                          projectStatusTone(value)}>
+                          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
+                          <span className="truncate">{value}</span>
+                        </span>
                       ) : field.key === "jobNo" || field.key === "soNo" ? (
-                        <span className="block whitespace-nowrap font-mono text-[13px] text-[#365F91]">
-                          {value || "—"}
+                        <span className="block whitespace-nowrap font-mono text-[13px] text-[#365F91]">{value}</span>
+                      ) : wrappingProjectColumns.has(field.key) ? (
+                        <span className="line-clamp-2 break-words">
+                          {field.key === "projectInCharge" ? displayPersonName(value) : value}
                         </span>
                       ) : (
-                        <span className="block truncate">{value || "—"}</span>
+                        <span className="block truncate">{value}</span>
                       )
                     ) : (
                       <span className="block max-w-[340px] truncate">

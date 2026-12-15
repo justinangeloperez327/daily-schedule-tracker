@@ -89,7 +89,7 @@ function SidebarNav({ user, pathname, onNavigate, collapsed = false }: {
               {index > 0 && <div aria-hidden="true" className="mx-2 mb-3 border-t border-border" />}
             </>
           ) : (
-            <p className="mb-1.5 px-3 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">{group.label}</p>
+            <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#475569]">{group.label}</p>
           )}
           <ul className="space-y-0.5">
             {group.items.map(({ href, label, icon: Icon }) => {
@@ -122,14 +122,6 @@ function SidebarNav({ user, pathname, onNavigate, collapsed = false }: {
       ))}
     </nav>
   );
-}
-
-function pageTitle(pathname: string) {
-  for (const group of groups) {
-    for (const item of group.items) if (isActive(pathname, item.href)) return item.label;
-  }
-  if (pathname.startsWith("/profile")) return "Profile";
-  return "";
 }
 
 export function AppShell({ user, children }: { user: AuthUser | null; children: React.ReactNode }) {
@@ -226,7 +218,6 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
             >
               <Menu className="size-5" aria-hidden="true" />
             </button>
-            <p className="truncate text-sm font-semibold text-primary">{pageTitle(pathname)}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <NotificationBell />
