@@ -33,12 +33,12 @@ const tableLabels: Record<string, string> = { projectInCharge: "In charge" };
 
 // Project name has no fixed width, so it takes all the room the other columns leave.
 const projectColumnClass: Record<string, string> = {
-  jobNo: "w-[124px]",
-  clientName: "w-[180px]",
+  jobNo: "w-[172px]",
+  clientName: "w-[170px]",
   mainCategory: "w-[148px]",
-  subCategory: "w-[150px]",
+  subCategory: "w-[140px]",
   status: "w-[124px]",
-  projectInCharge: "w-[132px]",
+  projectInCharge: "w-[124px]",
 };
 
 // Text columns that wrap onto a second line instead of being cut off.
@@ -341,7 +341,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
         </p>
         <Table
           className={kind === "projects"
-            ? "min-w-[1140px] table-fixed"
+            ? "min-w-[1150px] table-fixed"
             : kind === "equipments" ? "min-w-[760px] table-auto" : "min-w-[960px] table-auto"}
           containerClassName={kind === "projects" ? "max-h-[calc(100dvh-15rem)] overflow-y-auto" : undefined}
         >
@@ -418,7 +418,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                           <span className="truncate">{value}</span>
                         </span>
                       ) : field.key === "jobNo" || field.key === "soNo" ? (
-                        <span className="block whitespace-nowrap font-mono text-[13px] text-[#365F91]">{value}</span>
+                        <span className="block truncate font-mono text-[13px] text-[#365F91]">{value}</span>
                       ) : wrappingProjectColumns.has(field.key) ? (
                         <span className="line-clamp-2 break-words">
                           {field.key === "projectInCharge" ? displayPersonName(value) : value}
