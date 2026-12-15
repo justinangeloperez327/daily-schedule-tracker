@@ -183,7 +183,7 @@ export async function exportCatalogRows(
 ): Promise<void> {
   const ExcelJS = (await import("exceljs")).default;
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Daily Schedule Tracker";
+  workbook.creator = "Tracker";
   workbook.created = new Date();
   const sheet = workbook.addWorksheet(catalogConfigs[kind].title);
   const fields = editableCatalogFields(kind);

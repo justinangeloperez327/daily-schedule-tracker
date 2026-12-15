@@ -1,4 +1,4 @@
-# Daily Schedule Tracker
+# Tracker
 
 A minimal daily site work planner built with **Next.js 16**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, **Prisma ORM 7**, and **PostgreSQL**.
 

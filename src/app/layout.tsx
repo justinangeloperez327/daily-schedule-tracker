@@ -8,7 +8,7 @@ const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Daily Schedule Tracker",
+  title: "Tracker",
   description: "Manage daily site schedules, projects, employees, and equipment.",
 };
 

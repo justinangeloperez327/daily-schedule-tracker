@@ -6,7 +6,7 @@ const EXCEL_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.
 
 export async function exportScheduleToExcel(date: string, entries: ScheduleEntry[]) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Daily Schedule Tracker";
+  workbook.creator = "Tracker";
   workbook.created = new Date();
   workbook.modified = new Date();
 
@@ -108,7 +108,7 @@ export async function exportScheduleToExcel(date: string, entries: ScheduleEntry
 
   worksheet.autoFilter = { from: "A5", to: "G" + worksheet.rowCount };
   worksheet.pageSetup.printTitlesRow = "1:5";
-  worksheet.headerFooter.oddFooter = "Daily Schedule Tracker  •  Page &P of &N";
+  worksheet.headerFooter.oddFooter = "Tracker  •  Page &P of &N";
 
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([new Uint8Array(buffer)], { type: EXCEL_MIME });

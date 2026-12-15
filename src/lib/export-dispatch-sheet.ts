@@ -13,7 +13,7 @@ export async function exportDispatchSheet(
   equipments: Equipment[]
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Daily Schedule Tracker";
+  workbook.creator = "Tracker";
   const sheet = workbook.addWorksheet("Dispatch Schedule");
 
   sheet.columns = [

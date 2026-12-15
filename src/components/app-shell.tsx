@@ -58,22 +58,57 @@ function writeSidebarCollapsed(next: boolean) {
   sidebarListeners.forEach((listener) => listener());
 }
 
-function Brand({ collapsed = false }: { collapsed?: boolean }) {
+const APP_NAME = "Tracker";
+
+function LogoMark({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  return (
+    <span
+      className={cn(
+        "flex size-9 shrink-0 items-center justify-center rounded-lg",
+        tone === "dark" ? "bg-[#2F6FB3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]" : "bg-primary text-white"
+      )}
+    >
+      <CalendarDays className="size-[18px]" aria-hidden="true" />
+    </span>
+  );
+}
+
+/** Logo and app name. "dark" sits on the navy sidebar, "light" on the white sign-in header. */
+function Brand({ tone = "dark" }: { tone?: "dark" | "light" }) {
   return (
     <Link
       href="/dashboard"
-      aria-label={collapsed ? "Daily Schedule Tracker" : undefined}
-      title={collapsed ? "Daily Schedule Tracker" : undefined}
-      className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+      className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FC1F5]/60"
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-white">
-        <CalendarDays className="size-[18px]" aria-hidden="true" />
-      </span>
-      <span className={cn("min-w-0", collapsed && "sr-only")}>
-        <span className="block truncate text-sm font-semibold tracking-[-0.03em] text-primary">Daily Schedule Tracker</span>
-        <span className="technical-eyebrow block">Operations / Dispatch</span>
+      <LogoMark tone={tone} />
+      <span className={cn("truncate text-[15px] font-semibold tracking-[-0.02em]", tone === "dark" ? "text-white" : "text-primary")}>
+        {APP_NAME}
       </span>
     </Link>
+  );
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
+}
+
+function SidebarUser({ user, collapsed = false }: { user: AuthUser; collapsed?: boolean }) {
+  return (
+    <div
+      className={cn("flex items-center gap-2.5 rounded-lg", collapsed ? "justify-center" : "bg-white/[0.04] px-2.5 py-2")}
+      title={collapsed ? user.name + " · " + user.role : undefined}
+    >
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-white">
+        {initials(user.name || user.username)}
+      </span>
+      {!collapsed && (
+        <span className="min-w-0">
+          <span className="block truncate text-[13px] font-medium text-white">{user.name || user.username}</span>
+          <span className="block truncate text-[11px] capitalize text-[#94A6BC]">{user.role}</span>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -81,8 +116,8 @@ function SidebarNav({ user, pathname, onNavigate, collapsed = false }: {
   user: AuthUser; pathname: string; onNavigate?: () => void; collapsed?: boolean;
 }) {
   return (
-    <nav aria-label="Main navigation" className={cn("flex-1 overflow-y-auto overflow-x-hidden py-3", collapsed ? "px-2" : "px-3")}>
-      <ul className="space-y-0.5">
+    <nav aria-label="Main navigation" className={cn("flex-1 overflow-y-auto overflow-x-hidden py-4", collapsed ? "px-2.5" : "px-3")}>
+      <ul className="space-y-1">
         {groups.filter((group) => !group.adminOnly || user.role === "admin").flatMap((group) => group.items).map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
@@ -94,15 +129,15 @@ function SidebarNav({ user, pathname, onNavigate, collapsed = false }: {
                 aria-label={collapsed ? label : undefined}
                 title={collapsed ? label : undefined}
                 className={cn(
-                  "relative flex h-9 items-center rounded-md text-sm",
-                  collapsed ? "justify-center px-0" : "gap-2.5 px-3",
-                  " font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+                  "group/nav relative flex h-10 items-center rounded-lg text-[13.5px] font-medium transition-colors duration-150",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FC1F5]/60",
+                  collapsed ? "justify-center px-0" : "gap-3 px-3",
                   active
-                    ? "bg-accent text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-[#365F91]"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-white/[0.12] text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-[#8FC1F5]"
+                    : "text-[#B4C3D5] hover:bg-white/[0.06] hover:text-white"
                 )}
               >
-                <Icon className={cn("size-4 shrink-0", active ? "text-[#365F91]" : "")} />
+                <Icon className={cn("size-[18px] shrink-0", active ? "text-[#8FC1F5]" : "text-[#8DA0B6] group-hover/nav:text-white")} />
                 {!collapsed && label}
               </Link>
             </li>
@@ -135,7 +170,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
     return (
       <>
         <header className="border-b border-border bg-white/95">
-          <div className="flex h-14 items-center px-3 sm:h-16 sm:px-6 lg:px-8"><Brand /></div>
+          <div className="flex h-14 items-center px-3 sm:h-16 sm:px-6 lg:px-8"><Brand tone="light" /></div>
         </header>
         {children}
       </>
@@ -147,32 +182,45 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-white transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
-          collapsed ? "w-16" : "w-60"
+          "sticky top-0 hidden h-screen shrink-0 flex-col bg-[#13243A] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
+          collapsed ? "w-[72px]" : "w-60"
         )}
       >
-        <div className={cn("flex h-16 items-center border-b border-border", collapsed ? "justify-center px-2" : "px-4")}>
-          <Brand collapsed={collapsed} />
+        <div className={cn("flex h-16 shrink-0 items-center border-b border-white/[0.08]", collapsed ? "justify-center px-2" : "justify-between gap-2 pl-4 pr-3")}>
+          {collapsed ? (
+            // Collapsed: the logo turns into the expand button on hover or focus.
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label="Expand sidebar"
+              aria-expanded={false}
+              title="Expand sidebar"
+              className="group/logo relative rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FC1F5]/60"
+            >
+              <span className="block group-hover/logo:invisible group-focus-visible/logo:invisible"><LogoMark /></span>
+              <span className="invisible absolute inset-0 flex items-center justify-center rounded-lg bg-white/10 text-white group-hover/logo:visible group-focus-visible/logo:visible">
+                <PanelLeftOpen className="size-[18px]" aria-hidden="true" />
+              </span>
+            </button>
+          ) : (
+            <>
+              <Brand />
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                aria-label="Collapse sidebar"
+                aria-expanded={true}
+                title="Collapse sidebar"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[#8DA0B6] transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FC1F5]/60"
+              >
+                <PanelLeftClose className="size-[18px]" aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
         <SidebarNav user={user} pathname={pathname} collapsed={collapsed} />
-        <div className={cn("flex items-center gap-2 border-t border-border py-2", collapsed ? "justify-center px-2" : "justify-between pl-5 pr-2")}>
-          {!collapsed && (
-            <p className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
-              Signed in as {user.username}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-          >
-            {collapsed
-              ? <PanelLeftOpen className="size-4" aria-hidden="true" />
-              : <PanelLeftClose className="size-4" aria-hidden="true" />}
-          </button>
+        <div className={cn("shrink-0 border-t border-white/[0.08] py-3", collapsed ? "px-2" : "px-3")}>
+          <SidebarUser user={user} collapsed={collapsed} />
         </div>
       </aside>
 
@@ -181,15 +229,16 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-[#172b45]/30"
             onClick={() => setDrawerOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-white shadow-xl">
-            <div className="flex h-14 items-center justify-between gap-2 border-b border-border px-4">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-[#13243A] shadow-xl">
+            <div className="flex h-14 items-center justify-between gap-2 border-b border-white/[0.08] px-4">
               <Brand />
               <button type="button" aria-label="Close navigation" autoFocus onClick={() => setDrawerOpen(false)}
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30">
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-[#B4C3D5] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FC1F5]/60">
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
             <SidebarNav user={user} pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
+            <div className="shrink-0 border-t border-white/[0.08] p-3"><SidebarUser user={user} /></div>
           </aside>
         </div>
       )}
