@@ -1,3 +1,5 @@
+import { SUBSTATION_MILESTONES, normalizeSubstationDetails, substationProgress } from "@/lib/substation-tracker";
+
 export const trackerTypes = ["substation", "bus_shelter", "guardrail"] as const;
 export type TrackerType = (typeof trackerTypes)[number];
 
@@ -19,6 +21,7 @@ export const milestones = [
 ] as const;
 
 export type TrackerItem = {
+  details: unknown;
   id: string;
   projectId: string;
   trackerType: TrackerType;
@@ -48,25 +51,31 @@ export function trackerTypeForProject(project: { subCategory: string; mainCatego
   return null;
 }
 
-export function trackerInitialItems(type: TrackerType) {
-  if (type !== "substation") return [];
-  return [
-    { code: "SUB-DOOR-1", label: "Door 1", sortOrder: 1 },
-    { code: "SUB-DOOR-2", label: "Door 2", sortOrder: 2 },
-    { code: "SUB-GRATING-SUPPORT", label: "Grating Support", sortOrder: 3 },
-    { code: "SUB-GRATING-PANEL", label: "Grating Panel", sortOrder: 4 },
-  ];
-}
-
-export function trackerItemCode(type: Exclude<TrackerType, "substation">, number: number) {
-  return (type === "bus_shelter" ? "BS-" : "GR-") + String(number).padStart(3, "0");
+export function trackerItemCode(type: TrackerType, number: number) {
+  return (type === "substation" ? "SS-" : type === "bus_shelter" ? "BS-" : "GR-") + String(number).padStart(3, "0");
 }
 
 export function trackerItemLabel(type: Exclude<TrackerType, "substation">, number: number) {
   return (type === "bus_shelter" ? "Bus Shelter " : "Guardrail Section ") + String(number).padStart(2, "0");
 }
 
-export function trackerProgress(item: TrackerItem): number {
+export const MILESTONES_PER_ITEM = 5;
+
+type ProgressInput = {
+  trackerType: string; details: unknown; wirStatus: string;
+  siteMeasurementDate: string; drawingToProductionDate: string; deliveryDate: string; installationDate: string;
+};
+
+// Milestones done and possible for any tracker row. Substation rows count their
+// dated stages and approved WIRs; other rows count four dates plus an approved WIR.
+export function trackerItemProgress(item: ProgressInput) {
+  if (item.trackerType === "substation") {
+    return { done: substationProgress(normalizeSubstationDetails(item.details)), total: SUBSTATION_MILESTONES };
+  }
+  return { done: trackerProgress(item), total: MILESTONES_PER_ITEM };
+}
+
+export function trackerProgress(item: Omit<ProgressInput, "trackerType" | "details">): number {
   const dates = [item.siteMeasurementDate, item.drawingToProductionDate, item.deliveryDate, item.installationDate];
   return dates.filter(Boolean).length + (item.wirStatus === "Approved" ? 1 : 0);
 }

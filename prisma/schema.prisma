@@ -264,6 +264,9 @@ model ProjectTrackerItem {
   wirStatus               String   @default("Not submitted")
   wirReference            String   @default("")
   remarks                 String   @default("") @db.Text
+  // Substation rows: the Excel tracker's column groups (doors, window, grating
+  // support, grating panels). See src/lib/substation-tracker.ts.
+  details                 Json     @default("{}")
   createdAt               DateTime @default(now())
   updatedAt               DateTime @updatedAt
 

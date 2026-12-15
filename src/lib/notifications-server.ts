@@ -44,7 +44,7 @@ export async function notificationsFor(user: AuthUser): Promise<{ items: AppNoti
       where: { wirStatus: { in: ["Rejected", "Revise and resubmit"] }, updatedAt: { gte: daysAgo(WIR_WINDOW_DAYS) } },
       orderBy: { updatedAt: "desc" },
       take: MAX_ITEMS,
-      select: { id: true, label: true, wirStatus: true, updatedAt: true, projectId: true, project: { select: { jobNo: true, name: true } } },
+      select: { id: true, label: true, trackerType: true, wirStatus: true, updatedAt: true, projectId: true, project: { select: { jobNo: true, name: true } } },
     }),
   ]);
 
@@ -78,7 +78,7 @@ export async function notificationsFor(user: AuthUser): Promise<{ items: AppNoti
     items.push({
       id: "wir:" + item.id + ":" + item.updatedAt.getTime(),
       kind: "wir_issue",
-      title: "WIR " + item.wirStatus.toLowerCase() + ": " + item.label,
+      title: "WIR " + item.wirStatus.toLowerCase() + ": " + (item.trackerType === "substation" ? "Substation " : "") + item.label,
       body: jobLabel(item.project),
       href: "/projects/" + encodeURIComponent(item.projectId) + "#tracker",
       at: item.updatedAt.toISOString(),

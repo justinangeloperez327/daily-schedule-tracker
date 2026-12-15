@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { apiError, parseJson } from "@/lib/api-response";
 import { trackerInitInput } from "@/lib/project-tracker-validation";
 import {
-  trackerInitialItems, trackerItemCode, trackerItemLabel, trackerTypeForProject,
+  trackerItemCode, trackerItemLabel, trackerTypeForProject,
 } from "@/lib/project-tracker";
 
 export const runtime = "nodejs";
@@ -47,23 +47,43 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
+    const existing = await prisma.projectTrackerItem.findMany({
+      where: { projectId: project.id },
+      select: { code: true, sortOrder: true, label: true, trackerType: true },
+    });
+    const codeNumbers = existing.filter((item) => item.trackerType === trackerType)
+      .map(({ code }) => Number(code.split("-").at(-1)))
+      .filter((number) => Number.isInteger(number));
+    const start = Math.max(0, ...codeNumbers) + 1;
+    const nextSort = Math.max(0, ...existing.map((item) => item.sortOrder)) + 1;
+
     if (trackerType === "substation") {
-      // Repeat initialization is idempotent; existing dates/remarks are not overwritten.
+      if (!input.units?.length) {
+        return NextResponse.json({ error: "Enter at least one substation no." }, { status: 400 });
+      }
+      // Substation numbers are unique within a project; repeats are skipped.
+      const taken = new Set(existing.map((item) => item.label.trim().toLowerCase()));
+      const fresh = input.units.filter((unit) => {
+        const key = unit.number.toLowerCase();
+        if (taken.has(key)) return false;
+        taken.add(key);
+        return true;
+      });
+      if (fresh.length === 0) {
+        return NextResponse.json({ error: "Those substations are already in the tracker." }, { status: 409 });
+      }
       await prisma.projectTrackerItem.createMany({
-        data: trackerInitialItems(trackerType).map((item) => ({
-          ...item, projectId: project.id, trackerType,
+        data: fresh.map((unit, index) => ({
+          projectId: project.id,
+          trackerType,
+          code: trackerItemCode(trackerType, start + index),
+          label: unit.number,
+          locationReference: unit.zone,
+          sortOrder: nextSort + index,
         })),
         skipDuplicates: true,
       });
     } else {
-      const existing = await prisma.projectTrackerItem.findMany({
-        where: { projectId: project.id, trackerType },
-        select: { code: true, sortOrder: true },
-      });
-      const codeNumbers = existing.map(({ code }) => Number(code.split("-").at(-1)))
-        .filter((number) => Number.isInteger(number));
-      const highest = Math.max(0, ...codeNumbers);
-      const start = highest + 1;
       await prisma.projectTrackerItem.createMany({
         data: Array.from({ length: input.count }, (_, index) => {
           const sequence = start + index;

@@ -7,13 +7,12 @@ import { getPrisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { siteToday } from "@/lib/site-date";
 import { dateLabel, timeLabel } from "@/lib/schedule";
-import { trackerTypeLabels, type TrackerType } from "@/lib/project-tracker";
+import { trackerItemProgress, trackerTypeLabels, type TrackerType } from "@/lib/project-tracker";
 import { cn } from "@/lib/utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MILESTONES_PER_ITEM = 5;
 
 function Tile({ label, value, sub, tone, href, icon: Icon }: {
   label: string; value: React.ReactNode; sub: React.ReactNode; tone?: "warn" | "ok"; href?: string;
@@ -104,6 +103,7 @@ export default async function DashboardPage() {
       select: {
         projectId: true, trackerType: true, wirStatus: true, updatedAt: true,
         siteMeasurementDate: true, drawingToProductionDate: true, deliveryDate: true, installationDate: true,
+        details: true,
         project: { select: { jobNo: true, name: true } },
       },
     }),
@@ -121,16 +121,17 @@ export default async function DashboardPage() {
   const activeProjects = projects.filter((project) => /ongoing|progress|active|open/i.test(project.status)).length;
 
   // Tracker progress per project, most recently updated first.
-  const trackers = new Map<string, { projectId: string; type: string; label: string; items: number; done: number; approved: number; updated: number }>();
+  const trackers = new Map<string, { projectId: string; type: string; label: string; items: number; done: number; total: number; approved: number; updated: number }>();
   for (const item of trackerItems) {
     const entry = trackers.get(item.projectId) ?? {
       projectId: item.projectId, type: item.trackerType,
       label: (item.project.jobNo ? item.project.jobNo + " — " : "") + (item.project.name || "Unnamed project"),
-      items: 0, done: 0, approved: 0, updated: 0,
+      items: 0, done: 0, total: 0, approved: 0, updated: 0,
     };
     entry.items += 1;
-    entry.done += [item.siteMeasurementDate, item.drawingToProductionDate, item.deliveryDate, item.installationDate]
-      .filter(Boolean).length + (item.wirStatus === "Approved" ? 1 : 0);
+    const progress = trackerItemProgress(item);
+    entry.done += progress.done;
+    entry.total += progress.total;
     if (item.wirStatus === "Approved") entry.approved += 1;
     entry.updated = Math.max(entry.updated, item.updatedAt.getTime());
     trackers.set(item.projectId, entry);
@@ -230,7 +231,7 @@ export default async function DashboardPage() {
           ) : (
             <ul className="divide-y divide-border">
               {trackerRows.map((row) => {
-                const percent = Math.round((row.done / (row.items * MILESTONES_PER_ITEM)) * 100);
+                const percent = (row.total ? Math.round((row.done / row.total) * 100) : 0);
                 return (
                   <li key={row.projectId}>
                     <Link href={"/projects/" + encodeURIComponent(row.projectId) + "#tracker"}

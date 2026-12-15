@@ -2,8 +2,9 @@ import Link from "next/link";
 import { ArrowRight, ClipboardList, ClipboardPlus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getPrisma } from "@/lib/prisma";
-import { trackerTypeForProject, trackerTypeLabels } from "@/lib/project-tracker";
+import { trackerItemProgress, trackerTypeForProject, trackerTypeLabels } from "@/lib/project-tracker";
 import { ProjectTrackerPanel } from "@/components/project-tracker-panel";
+import { SubstationTrackerPanel } from "@/components/substation-tracker-panel";
 import { dateLabel } from "@/lib/schedule";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -14,8 +15,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type PageProps = { params: Promise<{ id: string }> };
-
-const MILESTONES_PER_ITEM = 5;
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -41,7 +40,7 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
       where: { projectId: id },
       select: {
         siteMeasurementDate: true, drawingToProductionDate: true, deliveryDate: true,
-        installationDate: true, wirStatus: true,
+        installationDate: true, wirStatus: true, trackerType: true, details: true,
       },
     }),
     prisma.siteDailyReport.count({ where: { projectId: id } }),
@@ -54,11 +53,9 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
   ]);
 
   const trackerType = trackerTypeForProject(project);
-  // Same rule as trackerProgress(): four dated stages plus an approved WIR.
-  const milestonesDone = trackerItems.reduce((sum, item) =>
-    sum + [item.siteMeasurementDate, item.drawingToProductionDate, item.deliveryDate, item.installationDate]
-      .filter(Boolean).length + (item.wirStatus === "Approved" ? 1 : 0), 0);
-  const milestonesTotal = trackerItems.length * MILESTONES_PER_ITEM;
+  const progress = trackerItems.map(trackerItemProgress);
+  const milestonesDone = progress.reduce((sum, item) => sum + item.done, 0);
+  const milestonesTotal = progress.reduce((sum, item) => sum + item.total, 0);
   const percent = milestonesTotal ? Math.round((milestonesDone / milestonesTotal) * 100) : 0;
   const newReportHref = "/site-reports/new?projectId=" + encodeURIComponent(project.id);
 
@@ -166,7 +163,9 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
             </div>
           )}
         </div>
-        {trackerType ? (
+        {trackerType === "substation" ? (
+          <SubstationTrackerPanel key={project.id} projectId={project.id} />
+        ) : trackerType ? (
           <ProjectTrackerPanel key={project.id} projectId={project.id} trackerType={trackerType} />
         ) : (
           <div className="rounded-[0.875rem] border border-dashed border-input bg-card/60 px-4 py-10 text-center text-sm text-muted-foreground">
