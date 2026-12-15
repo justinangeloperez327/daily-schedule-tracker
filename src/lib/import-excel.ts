@@ -174,3 +174,53 @@ export async function downloadCatalogTemplate(kind: CatalogKind): Promise<void> 
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Download rows as an .xlsx with the same headers as the import template, so it can be re-imported. */
+export async function exportCatalogRows(
+  kind: CatalogKind,
+  rows: Array<Record<string, unknown>>,
+  fileName: string,
+): Promise<void> {
+  const ExcelJS = (await import("exceljs")).default;
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Daily Schedule Tracker";
+  workbook.created = new Date();
+  const sheet = workbook.addWorksheet(catalogConfigs[kind].title);
+  const fields = editableCatalogFields(kind);
+  sheet.addRow(fields.map((field) => field.label));
+  for (const row of rows) {
+    sheet.addRow(fields.map((field) => {
+      const value = row[field.key];
+      if (value === null || value === undefined || value === "") return "";
+      if (field.type === "number" && Number.isFinite(Number(value))) return Number(value);
+      return String(value);
+    }));
+  }
+  sheet.getRow(1).height = 28;
+  fields.forEach((field, index) => {
+    sheet.getColumn(index + 1).width =
+      ["descriptions", "description", "remarks", "paymentTerms", "name", "clientName"].includes(field.key) ? 38 : 20;
+    const cell = sheet.getCell(1, index + 1);
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF20262E" } };
+    cell.font = { name: "Aptos", bold: true, color: { argb: "FFFFFFFF" } };
+    cell.alignment = { vertical: "middle" };
+    if (["jobNo", "employeeCode", "registrationNo", "fleet", "soNo", "rev"].includes(field.key)) {
+      sheet.getColumn(index + 1).numFmt = "@";
+    }
+    if (["ratePerDay", "ratePerHour"].includes(field.key)) sheet.getColumn(index + 1).numFmt = "#,##0.00";
+  });
+  sheet.views = [{ state: "frozen", ySplit: 1 }];
+  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: fields.length } };
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([new Uint8Array(buffer)], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

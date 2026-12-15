@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ClipboardList, Eye, Pencil, Plus, Search, X } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ClipboardList, Download, Eye, Pencil, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -85,7 +85,20 @@ function getValue(record: CatalogRow, key: string): string {
 }
 
 export function CatalogPage({ kind }: { kind: CatalogKind }) {
+  // useSearchParams needs a Suspense boundary so the page can still prerender.
+  return (
+    <React.Suspense fallback={null}>
+      <CatalogPageContent kind={kind} />
+    </React.Suspense>
+  );
+}
+
+function CatalogPageContent({ kind }: { kind: CatalogKind }) {
   const config = catalogConfigs[kind];
+  const searchParams = useSearchParams();
+  // /projects?client=Name opens the directory filtered to one client (linked from Client Name and the Clients page).
+  const clientFilter = kind === "projects" ? (searchParams.get("client") ?? "").trim() : "";
+  const [exporting, setExporting] = React.useState(false);
   const formFields = editableCatalogFields(kind);
   const router = useRouter();
   const [records, setRecords] = React.useState<CatalogRow[]>([]);
@@ -153,6 +166,8 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
         (field) => getValue(record, field.key).toLowerCase().includes(query.trim().toLowerCase())
       )
     )
+    .filter((record) => !clientFilter ||
+      getValue(record, "clientName").trim().toLowerCase() === clientFilter.toLowerCase())
     .filter((record) => activeFilters.every((filter) => {
       const wanted = filters[filter.key];
       const value = filterValue(record, filter.key);
@@ -254,6 +269,21 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
     }
   }
 
+  async function exportExcel() {
+    if (exporting || matches.length === 0) return;
+    setExporting(true);
+    try {
+      const { exportCatalogRows } = await import("@/lib/import-excel");
+      const stamp = new Date().toISOString().slice(0, 10);
+      const filtered = query.trim() || activeFilters.length > 0 || clientFilter;
+      await exportCatalogRows(kind, matches, kind + (filtered ? "-filtered" : "") + "-" + stamp + ".xlsx");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to export to Excel.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   async function onImported(result: ImportResult) {
     setNotice(kind === "clients"
       ? "Excel import complete: " + result.created + " new " + (result.created === 1 ? "client" : "clients") +
@@ -278,6 +308,18 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <ImportExcelDialog kind={kind} onImported={onImported} />
+          {kind === "projects" && (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-10"
+              onClick={exportExcel}
+              disabled={exporting || loading || matches.length === 0}
+              title={"Download the " + matches.length + " " + (matches.length === 1 ? "project" : "projects") + " the table shows"}
+            >
+              <Download /> {exporting ? "Exporting…" : "Export Excel"}
+            </Button>
+          )}
           <Button className="h-10" onClick={addNew}>
             <Plus /> Add {config.singular}
           </Button>
@@ -291,9 +333,10 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
             <h2 className="text-base font-semibold">{config.title} directory</h2>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">
               {matches.length} {matches.length === 1 ? "record" : "records"}
-              {(query.trim() || activeFilters.length > 0) && (
+              {(query.trim() || activeFilters.length > 0 || clientFilter) && (
                 <span>
-                  {" matching " + (query.trim() && activeFilters.length ? "search and filters" : query.trim() ? "search" : "filters")}
+                  {" matching " + (query.trim() && (activeFilters.length || clientFilter)
+                    ? "search and filters" : query.trim() ? "search" : "filters")}
                   {" · " + records.length + " total"}
                 </span>
               )}
@@ -340,6 +383,22 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
           </div>
           </div>
         </div>
+        {clientFilter && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5 sm:px-6">
+            <span className="text-xs text-muted-foreground">Showing projects for</span>
+            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#BFD5EE] bg-[#EAF2FC] py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary">
+              <span className="truncate">Client: {clientFilter}</span>
+              <Link
+                href="/projects"
+                aria-label={"Remove client filter " + clientFilter}
+                title="Show all clients"
+                className="inline-flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+              >
+                <X aria-hidden="true" className="size-3.5" />
+              </Link>
+            </span>
+          </div>
+        )}
         <p className="px-3 py-2 text-xs text-muted-foreground sm:hidden">
           Scroll the table sideways to view all columns.
         </p>
@@ -424,6 +483,14 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                         </span>
                       ) : field.key === "jobNo" || field.key === "soNo" ? (
                         <span className="block truncate font-mono text-[13px] text-[#365F91]">{value}</span>
+                      ) : field.key === "clientName" ? (
+                        <Link
+                          href={"/projects?client=" + encodeURIComponent(value.trim())}
+                          title={"Show all projects for " + value}
+                          className="line-clamp-2 break-words underline-offset-2 hover:text-primary hover:underline"
+                        >
+                          {value}
+                        </Link>
                       ) : wrappingProjectColumns.has(field.key) ? (
                         <span className="line-clamp-2 break-words">
                           {field.key === "projectInCharge" ? displayPersonName(value) : value}
@@ -431,6 +498,14 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                       ) : (
                         <span className="block truncate">{value}</span>
                       )
+                    ) : kind === "clients" && field.key === "name" && value ? (
+                      <Link
+                        href={"/projects?client=" + encodeURIComponent(value.trim())}
+                        title={"Show projects for " + value}
+                        className="block max-w-[340px] truncate font-medium text-primary underline-offset-2 hover:underline"
+                      >
+                        {value}
+                      </Link>
                     ) : (
                       <span className="block max-w-[340px] truncate">
                         {kind === "equipments" && ["ratePerDay", "ratePerHour"].includes(field.key) &&
