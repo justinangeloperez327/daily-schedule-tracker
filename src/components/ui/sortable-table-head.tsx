@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { TableHead } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -12,14 +13,16 @@ type Props = {
   onSort: () => void;
   className?: string;
   title?: string;
+  style?: React.CSSProperties;
 };
 
-export function SortableTableHead({ label, direction, onSort, className, title }: Props) {
+export function SortableTableHead({ label, direction, onSort, className, title, style }: Props) {
   return (
     <TableHead
       scope="col"
       aria-sort={direction ? (direction === "asc" ? "ascending" : "descending") : "none"}
       className={cn("h-10 px-4 py-2", className)}
+      style={style}
     >
       <button
         type="button"

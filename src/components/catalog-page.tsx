@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ClipboardList, Download, Eye, Pencil, Plus, Search, X } from "lucide-react";
+import { Check, ClipboardList, Columns3, Download, Eye, Pencil, Plus, Search, X } from "lucide-react";
+import { PopoverPanel, usePopover } from "@/components/ui/popover-menu";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -22,28 +23,41 @@ import type { CatalogKind } from "@/lib/catalog";
 import { catalogConfigs, editableCatalogFields, emptyCatalogDraft } from "@/lib/catalog-config";
 import { apiRequest } from "@/lib/http";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { displayPersonName } from "@/lib/utils";
 
 type CatalogRow = { id: string; [key: string]: unknown };
 
-// Keep these project values in the database, forms and Excel workflows.
-// Hiding them is a directory-display decision only.
-const hiddenProjectColumns = new Set(["rev", "paymentTerms", "contractValue", "soNo", "descriptions"]);
+// The Projects table shows only projectColumnOrder. SO No, Rev, Description, Contract value and
+// Payment terms stay in the database, the form and Excel; hiding them is a display decision only.
 
 // Directory-only header names. The form and Excel import/export keep the full field labels.
-const tableLabels: Record<string, string> = { projectInCharge: "In charge" };
-
-// Project name has no fixed width, so it takes all the room the other columns leave.
-const projectColumnClass: Record<string, string> = {
-  jobNo: "w-[172px]",
-  clientName: "w-[170px]",
-  mainCategory: "w-[148px]",
-  subCategory: "w-[140px]",
-  status: "w-[124px]",
-  projectInCharge: "w-[124px]",
+const projectTableLabels: Record<string, string> = {
+  jobNo: "Job No.", name: "Project", clientName: "Client", mainCategory: "Category",
+  subCategory: "Sub category", projectInCharge: "In charge",
 };
 
-// Text columns that wrap onto a second line instead of being cut off.
-const wrappingProjectColumns = new Set(["clientName", "mainCategory", "subCategory", "projectInCharge"]);
+// Projects table column order: identity first, then who it's for, what kind, and where it stands.
+const projectColumnOrder = ["jobNo", "name", "clientName", "subCategory", "mainCategory", "status", "projectInCharge"];
+
+// Columns that can't be hidden, and the ones hidden until someone turns them on.
+const lockedProjectColumns = new Set(["jobNo", "name"]);
+const defaultHiddenProjectColumns = new Set(["mainCategory"]);
+const PROJECT_COLUMNS_KEY = "projects-columns";
+
+// Fixed column widths in px. Project name has none, so it takes all the room the others leave.
+const projectColumnWidth: Record<string, number> = {
+  jobNo: 176, clientName: 210, mainCategory: 140, subCategory: 140, status: 128, projectInCharge: 140,
+};
+const PROJECT_ACTIONS_WIDTH = 92;
+const PROJECT_NAME_MIN_WIDTH = 260;
+
+function readHiddenProjectColumns(): Set<string> {
+  try {
+    const stored = window.localStorage.getItem(PROJECT_COLUMNS_KEY);
+    if (stored) return new Set((JSON.parse(stored) as string[]).filter((key) => !lockedProjectColumns.has(key)));
+  } catch { /* storage unavailable or malformed: use the defaults */ }
+  return new Set(defaultHiddenProjectColumns);
+}
 
 // Quick filters shown next to the search box on the Projects directory.
 const projectFilters = [
@@ -60,10 +74,6 @@ const projectEmptyLabel: Record<string, string> = {
   projectInCharge: "Unassigned",
 };
 
-/** Capitalise words typed all in lowercase ("eyad" -> "Eyad"). Display only; stored data is unchanged. */
-function displayPersonName(value: string) {
-  return value.replace(/\b[a-z][a-z'-]*\b/g, (word) => word[0].toUpperCase() + word.slice(1));
-}
 
 function filterValue(record: CatalogRow, key: string) {
   const value = getValue(record, key).trim();
@@ -108,6 +118,20 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
   const [query, setQuery] = React.useState("");
   const [filters, setFilters] = React.useState<Partial<Record<ProjectFilterKey, string>>>({});
   const [page, setPage] = React.useState(1);
+  // Hidden project columns are remembered per browser. Read after mount so server and client HTML match.
+  const [hiddenColumns, setHiddenColumns] = React.useState<Set<string>>(() => new Set(defaultHiddenProjectColumns));
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from localStorage after hydration
+    if (kind === "projects") setHiddenColumns(readHiddenProjectColumns());
+  }, [kind]);
+  function toggleColumn(key: string) {
+    setHiddenColumns((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      try { window.localStorage.setItem(PROJECT_COLUMNS_KEY, JSON.stringify([...next])); } catch { /* storage unavailable */ }
+      return next;
+    });
+  }
   const [pageSize, setPageSize] = React.useState(10);
   const [sort, setSort] = React.useState<{ key: string; direction: TableSortDirection }>(() => ({
     key: kind === "equipments" ? "fleet" : "name",
@@ -187,7 +211,10 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
         compareTableValues(a.id, b.id, "asc");
     });
   const visibleFields = kind === "projects"
-    ? config.fields.filter((field) => !hiddenProjectColumns.has(field.key))
+    ? projectColumnOrder
+        .filter((key) => !hiddenColumns.has(key))
+        .map((key) => config.fields.find((field) => field.key === key)!)
+        .filter(Boolean)
     : config.fields;
   const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
   const currentPage = Math.min(page, pageCount);
@@ -319,21 +346,17 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
       {notice && <p role="status" className="mb-4 text-sm text-foreground">{notice}</p>}
       <section className="min-w-0 surface">
-        <div className="flex flex-col items-stretch justify-between gap-3 border-b border-border px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
-          <div>
-            <h2 className="text-[15px] font-semibold text-primary">{config.title} directory</h2>
-            <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
-              {matches.length} {matches.length === 1 ? "record" : "records"}
-              {(query.trim() || activeFilters.length > 0 || clientFilter) && (
-                <span>
-                  {" matching " + (query.trim() && (activeFilters.length || clientFilter)
-                    ? "search and filters" : query.trim() ? "search" : "filters")}
-                  {" · " + records.length + " total"}
-                </span>
-              )}
-            </p>
+        <div className="flex flex-col gap-2 border-b border-border px-3 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
+          <div className="relative w-full min-w-0 sm:w-[260px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              aria-label={"Search " + config.title.toLowerCase()}
+              value={query}
+              placeholder={"Search " + config.title.toLowerCase() + "..."}
+              onChange={(event) => { setQuery(event.target.value); setPage(1); }}
+            />
           </div>
-          <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           {kind === "projects" && projectFilters.map((filter) => {
             const options = filterOptions[filter.key];
             return (
@@ -346,8 +369,8 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                   setFilters((current) => ({ ...current, [filter.key]: value || undefined }));
                   setPage(1);
                 }}
-                className={"h-9 w-full min-w-0 rounded-lg border bg-card pl-3 text-sm sm:w-[170px] " +
-                  (filters[filter.key] ? "border-steel text-primary" : "border-input text-foreground")}
+                className={"h-9 w-full min-w-0 rounded-lg border bg-card pl-3 text-sm sm:w-[160px] " +
+                  (filters[filter.key] ? "border-brand text-foreground" : "border-input text-muted-foreground")}
               >
                 <option value="">{filter.all}</option>
                 {options?.values.map((value) => <option key={value} value={value}>{value}</option>)}
@@ -357,45 +380,51 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
               </select>
             );
           })}
-          {activeFilters.length > 0 && (
-            <Button type="button" variant="ghost" className="h-9 px-2.5" onClick={() => { setFilters({}); setPage(1); }}>
-              <X aria-hidden="true" /> Clear filters
-            </Button>
-          )}
-          <div className="relative w-full min-w-0 sm:w-[240px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="pl-9"
-              aria-label={"Search " + config.title.toLowerCase()}
-              value={query}
-              placeholder={"Search " + config.title.toLowerCase() + "..."}
-              onChange={(event) => { setQuery(event.target.value); setPage(1); }}
-            />
-          </div>
-          </div>
-        </div>
-        {clientFilter && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5 sm:px-6">
-            <span className="text-xs text-muted-foreground">Showing projects for</span>
-            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-input-hover bg-accent py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary">
-              <span className="truncate">Client: {clientFilter}</span>
+          {clientFilter && (
+            <span className="inline-flex h-9 max-w-full items-center gap-1 self-start rounded-lg border border-brand bg-accent pl-3 pr-1 text-sm text-foreground sm:self-auto">
+              <span className="truncate"><span className="text-muted-foreground">Client:</span> {clientFilter}</span>
               <Link
                 href="/projects"
                 aria-label={"Remove client filter " + clientFilter}
                 title="Show all clients"
-                className="inline-flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
               >
                 <X aria-hidden="true" className="size-3.5" />
               </Link>
             </span>
+          )}
+          {activeFilters.length > 0 && (
+            <Button type="button" variant="ghost" className="h-9 self-start px-2.5 text-muted-foreground sm:self-auto" onClick={() => { setFilters({}); setPage(1); }}>
+              <X aria-hidden="true" /> Clear
+            </Button>
+          )}
+          <div className="flex items-center justify-between gap-2 sm:ml-auto">
+            <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
+              {(query.trim() || activeFilters.length > 0 || clientFilter)
+                ? matches.length + " of " + records.length
+                : matches.length + " " + (matches.length === 1 ? config.singular.toLowerCase() : config.title.toLowerCase())}
+            </p>
+            {kind === "projects" && (
+              <ColumnPicker
+                columns={projectColumnOrder.map((key) => ({
+                  key, label: projectTableLabels[key] ?? config.fields.find((field) => field.key === key)?.label ?? key,
+                }))}
+                hidden={hiddenColumns}
+                onToggle={toggleColumn}
+              />
+            )}
           </div>
-        )}
+        </div>
         <p className="px-3 py-2 text-xs text-muted-foreground sm:hidden">
           Scroll the table sideways to view all columns.
         </p>
         <Table
+          style={kind === "projects" ? {
+            minWidth: visibleFields.reduce((sum, field) => sum + (projectColumnWidth[field.key] ?? 0), 0) +
+              PROJECT_NAME_MIN_WIDTH + PROJECT_ACTIONS_WIDTH,
+          } : undefined}
           className={kind === "projects"
-            ? "min-w-[1100px] table-fixed"
+            ? "table-fixed"
             : kind === "equipments" ? "min-w-[760px] table-auto"
               : kind === "clients" ? "min-w-[480px] table-auto" : "min-w-[960px] table-auto"}
           containerClassName={kind === "projects" ? "max-h-[calc(100dvh-15rem)] overflow-y-auto" : undefined}
@@ -405,11 +434,12 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
               {visibleFields.map((field) => (
                 <SortableTableHead
                   key={field.key}
-                  label={tableLabels[field.key] ?? field.label}
+                  label={(kind === "projects" ? projectTableLabels[field.key] : undefined) ?? field.label}
                   direction={sort.key === field.key ? sort.direction : undefined}
                   onSort={() => sortBy(field.key)}
+                  style={kind === "projects" && projectColumnWidth[field.key] ? { width: projectColumnWidth[field.key] } : undefined}
                   className={headClass + " " + (kind === "projects"
-                    ? "px-3 " + (projectColumnClass[field.key] ?? "") +
+                    ? "px-3" +
                       (field.key === stickyProjectColumn
                         ? " left-0 z-30 shadow-[inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]"
                         : "")
@@ -419,9 +449,10 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                 />
               ))}
               <TableHead
-                className={headClass + (kind === "projects" ? " w-[96px]" : " w-[78px] min-w-[78px]") + " text-right"}
+                style={kind === "projects" ? { width: PROJECT_ACTIONS_WIDTH } : undefined}
+                className={headClass + (kind === "projects" ? "" : " w-[78px] min-w-[78px]") + " text-right"}
               >
-                Actions
+                <span className={kind === "projects" ? "sr-only" : undefined}>Actions</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -432,7 +463,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
               return (
               <TableRow
                 key={record.id}
-                className={"group " + "h-9" + (projectHref ? " cursor-pointer" : "")}
+                className={"group " + (projectHref ? "h-10 cursor-pointer" : "h-9")}
                 onClick={projectHref ? (event) => {
                   const target = event.target as HTMLElement;
                   // Let links, buttons and the actions menu handle their own clicks,
@@ -449,7 +480,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                     key={field.key}
                     className={"py-1" +
                       (kind === "projects"
-                        ? " px-3 align-middle text-sm leading-5 text-muted-foreground" +
+                        ? " px-3 align-middle text-sm leading-5 text-muted-foreground [overflow-wrap:normal]" +
                           (field.key === stickyProjectColumn
                             ? " sticky left-0 z-10 bg-card transition-colors duration-150 group-hover:bg-[var(--table-hover)] " + stickyEdgeShadow
                             : "")
@@ -460,7 +491,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                       field.key === "name" ? (
                         <Link
                           href={projectHref!}
-                          className="line-clamp-2 font-semibold text-primary underline-offset-2 hover:underline"
+                          className="block truncate font-medium text-foreground underline-offset-2 hover:underline"
                         >
                           {value || "—"}
                         </Link>
@@ -474,14 +505,12 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                         <Link
                           href={"/projects?client=" + encodeURIComponent(value.trim())}
                           title={"Show all projects for " + value}
-                          className="line-clamp-2 break-words underline-offset-2 hover:text-primary hover:underline"
+                          className="block truncate underline-offset-2 hover:text-foreground hover:underline"
                         >
                           {value}
                         </Link>
-                      ) : wrappingProjectColumns.has(field.key) ? (
-                        <span className="line-clamp-2 break-words">
-                          {field.key === "projectInCharge" ? displayPersonName(value) : value}
-                        </span>
+                      ) : field.key === "projectInCharge" ? (
+                        <span className="block truncate text-foreground">{displayPersonName(value)}</span>
                       ) : (
                         <span className="block truncate">{value}</span>
                       )
@@ -658,5 +687,54 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
         </DialogContent>
       </Dialog>
     </main>
+  );
+}
+
+/** "Columns" button with a checklist of table columns. Locked columns can't be turned off. */
+function ColumnPicker({ columns, hidden, onToggle }: {
+  columns: { key: string; label: string }[]; hidden: Set<string>; onToggle: (key: string) => void;
+}) {
+  const { open, setOpen, triggerRef, panelRef } = usePopover();
+  return (
+    <div className="relative">
+      <Button
+        ref={triggerRef}
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-9"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Columns3 aria-hidden="true" /> Columns
+      </Button>
+      {open && (
+        <PopoverPanel panelRef={panelRef} role="menu" aria-label="Visible columns" className="w-52 p-1">
+          {columns.map((column) => {
+            const locked = lockedProjectColumns.has(column.key);
+            const visible = !hidden.has(column.key);
+            return (
+              <button
+                key={column.key}
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={visible}
+                disabled={locked}
+                onClick={() => onToggle(column.key)}
+                className="flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent"
+              >
+                <span className={"flex size-4 items-center justify-center rounded border " +
+                  (visible ? "border-brand bg-brand text-white" : "border-input")}>
+                  {visible && <Check className="size-3" aria-hidden="true" />}
+                </span>
+                <span className="flex-1">{column.label}</span>
+                {locked && <span className="text-[11px]">Always</span>}
+              </button>
+            );
+          })}
+        </PopoverPanel>
+      )}
+    </div>
   );
 }

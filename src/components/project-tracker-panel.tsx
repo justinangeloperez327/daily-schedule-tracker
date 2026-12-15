@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/http";
 import type { Project } from "@/lib/catalog";
 import {
-  milestones, trackerProgress, trackerTypeLabels, wirStatuses,
+  milestones, trackerProgress, wirStatuses,
   type TrackerItem, type TrackerType, type WirStatus,
 } from "@/lib/project-tracker";
 
@@ -179,83 +179,67 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
     } finally { setSavingId(null); }
   }
 
+  const unit = selectedType === "substation" ? "components" : selectedType === "bus_shelter" ? "shelters" : "sections";
+  const unitCount = items.length === 1 ? unit.slice(0, -1) : unit;
+  const help = selectedType === "substation"
+    ? "Tracks Door 1, Door 2, Grating Support and Grating Panel."
+    : selectedType === "bus_shelter"
+      ? "One row per bus shelter."
+      : "One row per section or chainage, with its location and planned length.";
+
   return (
     <div className="min-w-0">
-      <section className="mb-4 surface p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="max-w-xl pt-1 text-sm font-medium text-foreground">
-            {selectedType === "substation"
-              ? "Substation projects track four components: Door 1, Door 2, Grating Support and Grating Panel."
-              : selectedType === "bus_shelter"
-                ? "Add one row per bus shelter, then record each milestone date."
-                : "Add one row per guardrail section, then record its location, length and milestones."}
-          </p>
-          <div className="flex flex-wrap items-end gap-2">
-            {selectedType !== "substation" && (
-              <div className="space-y-1">
-                <label htmlFor="tracker-count" className="block text-xs font-medium">
-                  {selectedType === "bus_shelter" ? "Shelters to add" : "Sections to add"}
-                </label>
-                <Input
-                  id="tracker-count"
-                  type="number" min={1} max={100} step={1}
-                  value={count}
-                  onChange={(event) => setCount(event.target.value)}
-                  className="w-28"
-                  disabled={adding}
-                />
-              </div>
+      {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-destructive">{error}</p>}
+      {notice && <p role="status" className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">{notice}</p>}
+
+      <section className="surface min-w-0 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-5">
+          <div className="min-w-0">
+            {loadingItems ? (
+              <p className="text-sm text-muted-foreground">Loading tracker...</p>
+            ) : (
+              <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <span><span className="font-semibold tabular-nums text-primary">{items.length}</span> <span className="text-muted-foreground">{unitCount}</span></span>
+                <span><span className="font-semibold tabular-nums text-primary">{approved}</span> <span className="text-muted-foreground">WIR approved</span></span>
+                <span><span className="font-semibold tabular-nums text-primary">{completed}</span> <span className="text-muted-foreground">completed</span></span>
+              </p>
             )}
-            <Button disabled={loadingItems || adding} onClick={addItems}>
+            <p className="mt-0.5 text-xs text-muted-foreground">{help} Edit a row, then save it. An approved WIR is the last milestone.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {selectedType !== "substation" && (
+              <Input
+                id="tracker-count"
+                aria-label={"Number of " + unit + " to add"}
+                type="number" min={1} max={100} step={1}
+                value={count}
+                onChange={(event) => setCount(event.target.value)}
+                className="h-9 w-16 text-center tabular-nums"
+                disabled={adding}
+              />
+            )}
+            <Button variant="outline" disabled={loadingItems || adding} onClick={addItems}>
               {selectedType === "substation" ? <RotateCcw className="size-4" /> : <Plus className="size-4" />}
-              {adding ? "Adding..." : selectedType === "substation" ? "Create / restore 4 items" :
-                selectedType === "bus_shelter" ? "Add shelters" : "Add sections"}
+              {adding ? "Adding..." : selectedType === "substation" ? "Create / restore 4 items" : "Add " + unit}
             </Button>
           </div>
         </div>
-        {selectedType === "guardrail" && (
-          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-muted-foreground">
-            Guardrail is tracked by section or chainage. Record the location and planned length (lm) for each section,
-            then update its milestones and WIR separately.
-          </p>
-        )}
-        {!loadingItems && (
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-3.5">
-            <p className="text-sm"><span className="font-semibold tabular-nums text-primary">{items.length}</span> <span className="text-muted-foreground">tracked items</span></p>
-            <p className="text-sm"><span className="font-semibold tabular-nums text-primary">{approved}</span> <span className="text-muted-foreground">WIR approved</span></p>
-            <p className="text-sm"><span className="font-semibold tabular-nums text-primary">{completed}</span> <span className="text-muted-foreground">fully completed</span></p>
-          </div>
-        )}
-      </section>
 
-      {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-destructive">{error}</p>}
-      {notice && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
-
-      {loadingItems && <div className="surface px-4 py-12 text-center text-sm text-muted-foreground">Loading tracker...</div>}
       {!loadingItems && items.length === 0 && (
-        <div className="rounded-[0.875rem] border border-dashed border-input bg-card/60 px-4 py-14 text-center text-sm text-muted-foreground">
+        <div className="px-4 py-12 text-center text-sm text-muted-foreground">
           No tracker items yet. {selectedType === "substation"
             ? "Create the four default Substation components."
-            : "Enter how many assets or sections you want to track, then select Add."}
+            : "Choose how many " + unit + " to track, then select Add " + unit + "."}
         </div>
       )}
       {!loadingItems && items.length > 0 && (
-        <section className="overflow-hidden surface">
-          <div className="border-b border-border px-4 py-3">
-            <h2 className="text-sm font-semibold text-primary">
-              {trackerTypeLabels[selectedType]} milestone register
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Dates and remarks are editable. Save each row to update the project tracker.
-              An approved WIR counts as the final milestone.
-            </p>
-          </div>
+        <>
           <div className="w-full overflow-x-auto" tabIndex={0} aria-label="Tracker table, scroll horizontally">
             <table className={"w-full table-fixed text-left text-xs " +
               (selectedType === "guardrail" ? "min-w-[1830px]" : "min-w-[1560px]")}>
               <thead className="border-b border-border bg-[var(--table-head)] text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                 <tr>
-                  <th scope="col" className="w-[175px] px-3 py-3">Item / Asset</th>
+                  <th scope="col" className="sticky left-0 z-10 w-[175px] bg-[var(--table-head)] px-3 py-3 shadow-[inset_-1px_0_0_var(--border)]">Item</th>
                   {selectedType === "guardrail" && <>
                     <th scope="col" className="w-[150px] px-3 py-3">Location / Chainage</th>
                     <th scope="col" className="w-[115px] px-3 py-3">Length (lm)</th>
@@ -275,8 +259,8 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
                   const dirty = JSON.stringify(draft) !== JSON.stringify(draftFromItem(item));
                   const saving = savingId === item.id;
                   return (
-                    <tr key={item.id} className="align-top transition-colors hover:bg-[var(--table-hover)]">
-                      <td className="px-3 py-3">
+                    <tr key={item.id} className="group align-top transition-colors hover:bg-[var(--table-hover)]">
+                      <td className="sticky left-0 z-10 bg-card px-3 py-3 shadow-[inset_-1px_0_0_var(--border)] transition-colors group-hover:bg-[var(--table-hover)]">
                         <p className="mb-1 font-mono text-[10px] text-steel">{item.code}</p>
                         <Input
                           aria-label={"Item name for " + item.code}
@@ -286,8 +270,12 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
                           disabled={!!savingId}
                           className="h-9 min-w-0 px-2 text-xs font-medium"
                         />
-                        <p className="mt-2 font-mono text-[11px] text-muted-foreground">
-                          {trackerProgress(item)} / 5 milestones
+                        <p className="mt-2 flex items-center gap-1" aria-label={trackerProgress(item) + " of 5 milestones done"}>
+                          {[0, 1, 2, 3, 4].map((step) => (
+                            <span key={step} aria-hidden="true"
+                              className={"h-1.5 w-5 rounded-full " + (step < trackerProgress(item) ? "bg-brand" : "bg-track")} />
+                          ))}
+                          <span className="ml-1 text-[11px] tabular-nums text-muted-foreground">{trackerProgress(item)}/5</span>
                         </p>
                       </td>
                       {selectedType === "guardrail" && <>
@@ -383,12 +371,9 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
               </tbody>
             </table>
           </div>
-        </section>
+        </>
       )}
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Dates are site-local calendar dates. An empty date means the stage has not yet been recorded.
-        The tracker does not automatically mark a stage complete or approve a WIR.
-      </p>
+      </section>
     </div>
   );
 }
