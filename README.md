@@ -60,7 +60,7 @@ Select a schedule date and click **Export to Excel**. The browser downloads a fo
 
 - Provision your own PostgreSQL database and set `DATABASE_URL` in the hosting environment (and `DIRECT_URL` if needed for migrations). No credentials should be committed to Git.
 - Run migrations as a controlled release step: `npm run db:deploy`.
-- **Automatic Vercel Git deployments are disabled** by `vercel.json`. Deploy intentionally using `vercel --prod`.
+- **Vercel deploys automatically only from `main`** (`vercel.json` sets `git.deploymentEnabled` to `"main": true` and `"**": false`). Merging a pull request into `main` starts a production deployment. Pushes to any other branch, and pull requests, do not create preview deployments.
 - GitHub Actions checks types, linting and build without connecting to a database.
 
 ## Authentication
@@ -123,7 +123,7 @@ Apply all database schema changes, including the migration that removes identifi
 
 Next.js and Prisma do not provision PostgreSQL automatically. Create a managed PostgreSQL database (for example, Neon through Vercel Marketplace), connect it to the Vercel project, and configure `DATABASE_URL` for the deployment. If your provider exposes a direct, unpooled connection, configure `DIRECT_URL` for migrations.
 
-Run `npm run db:deploy` against that database **before** using the app; this is a separate controlled step from the Next.js build. Automatic Vercel deployments are disabled in `vercel.json`. Never commit credentials or put them in `NEXT_PUBLIC_*` variables.
+Run `npm run db:deploy` against that database **before** using the app; this is a separate controlled step from the Next.js build. Vercel deploys automatically only when `main` changes (see `vercel.json`). Never commit credentials or put them in `NEXT_PUBLIC_*` variables.
 
 ## Fix: live database tables are missing or outdated
 
@@ -140,12 +140,12 @@ Alternatively, apply migrations from a trusted local terminal with correctly con
 
 Do **not** run `prisma db push` to repair production. The migrations preserve existing assignments and remove only the catalog identifier uniqueness constraints that prevented duplicate Excel imports.
 
-## Vercel-managed migrations on each manual deploy
+## Vercel-managed migrations on each deploy
 
-Vercel's build command (set in `vercel.json`) runs `npm run vercel-build`, which performs these actions in order: `prisma generate`, `prisma migrate deploy`, and `next build`. It applies pending committed SQL migrations to PostgreSQL before deploying the Next.js build. **No separate migration workflow is needed for normal manual Vercel releases.**
+Vercel's build command (set in `vercel.json`) runs `npm run vercel-build`, which performs these actions in order: `prisma generate`, `prisma migrate deploy`, and `next build`. It applies pending committed SQL migrations to PostgreSQL before deploying the Next.js build. **No separate migration workflow is needed for normal Vercel releases.**
 
 - In Vercel's **Production** environment variables, configure `DATABASE_URL` for the application's PostgreSQL database and, when provided, `DIRECT_URL` for migrations. Verify that both target the same intended database/branch/schema. Do not commit or expose their values.
-- Keep Git deployments disabled (`vercel.json` has `git.deploymentEnabled=false`). Run your normal manual production deployment; it applies pending migrations as part of the Vercel build.
+- Git deployments run only for `main` (`vercel.json` `git.deploymentEnabled`). Each merge into `main` triggers a production deployment, which applies pending migrations as part of the Vercel build. Branch pushes never build, so they never touch a database.
 - Database changes are **not rolled back** by reversing a Vercel deployment. Review migrations before releasing, back up important data, and keep the production database separate from preview deployments.
 - `npm run build` remains a regular Next.js-only local build. GitHub CI uses `npm run vercel-build` against a temporary PostgreSQL database to test this deployment sequence without touching production.
 - The older manually triggered GitHub migration workflow remains available as an emergency/manual fallback, but is not required for normal deployments.
