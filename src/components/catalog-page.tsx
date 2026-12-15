@@ -63,7 +63,6 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const [density, setDensity] = React.useState<"comfortable" | "compact">("comfortable");
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [sort, setSort] = React.useState<{ key: string; direction: TableSortDirection }>(() => ({
@@ -247,18 +246,6 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
               onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             />
           </div>
-          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            Density
-            <select
-              value={density}
-              onChange={(event) => setDensity(event.target.value as "comfortable" | "compact")}
-              aria-label={config.title + " table density"}
-              className="h-9 rounded-md border border-input bg-white px-2 text-sm text-foreground"
-            >
-              <option value="comfortable">Comfortable</option>
-              <option value="compact">Compact</option>
-            </select>
-          </label>
           </div>
         </div>
         <p className="px-3 py-2 text-xs text-muted-foreground sm:hidden">
@@ -302,7 +289,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
               return (
               <TableRow
                 key={record.id}
-                className={"group " + (density === "comfortable" ? "h-11" : "h-9") + (projectHref ? " cursor-pointer" : "")}
+                className={"group " + "h-9" + (projectHref ? " cursor-pointer" : "")}
                 onClick={projectHref ? (event) => {
                   const target = event.target as HTMLElement;
                   // Let links, buttons and the actions menu handle their own clicks,
@@ -317,7 +304,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                   return (
                   <TableCell
                     key={field.key}
-                    className={(density === "comfortable" ? "py-2" : "py-1") +
+                    className={"py-1" +
                       (kind === "projects"
                         ? " px-4 align-middle text-sm leading-5 text-[#50677F]" +
                           (field.key === stickyProjectColumn
@@ -361,7 +348,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
                   </TableCell>
                   );
                 })}
-                <TableCell className={(density === "comfortable" ? "py-2" : "py-1") + " px-3 align-middle"}>
+                <TableCell className="py-1 px-3 align-middle">
                   <div className="flex items-center justify-end gap-0.5">
                     {projectHref && (
                       <div className={hoverActionsClass}>
