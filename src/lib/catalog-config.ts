@@ -7,6 +7,8 @@ export type CatalogField = {
   required?: boolean;
   type?: "date" | "text" | "number";
   importOptional?: boolean;
+  // Shown in the directory only: not in the form, the payload or Excel imports.
+  readOnly?: boolean;
 };
 
 export const catalogConfigs: Record<
@@ -31,6 +33,16 @@ export const catalogConfigs: Record<
       { key: "paymentTerms", label: "Payment Terms" },
       { key: "status", label: "Status" },
       { key: "projectInCharge", label: "Project In Charge" },
+    ],
+  },
+  clients: {
+    title: "Clients",
+    singular: "Client",
+    subtitle: "Client register. Projects link to a client by its name.",
+    identity: "name",
+    fields: [
+      { key: "name", label: "Client Name", required: true },
+      { key: "projectCount", label: "Projects", type: "number", readOnly: true },
     ],
   },
   employees: {
@@ -63,6 +75,11 @@ export const catalogConfigs: Record<
   },
 };
 
+/** Fields the user types in the form and in Excel imports. */
+export function editableCatalogFields(kind: CatalogKind): CatalogField[] {
+  return catalogConfigs[kind].fields.filter((field) => !field.readOnly);
+}
+
 export function emptyCatalogDraft(kind: CatalogKind): Record<string, string> {
-  return Object.fromEntries(catalogConfigs[kind].fields.map((field) => [field.key, ""]));
+  return Object.fromEntries(editableCatalogFields(kind).map((field) => [field.key, ""]));
 }

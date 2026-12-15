@@ -36,6 +36,10 @@ export const projectInput = z.object({
   projectInCharge: optionalText,
 }).strict();
 
+export const clientInput = z.object({
+  name: requiredText,
+}).strict();
+
 export const employeeInput = z.object({
   employeeCode: optionalIdentifier,
   name: requiredText,
@@ -59,6 +63,10 @@ export const equipmentInput = z.object({
 // Manual add/edit operations still require names and core descriptions.
 export const projectImportInput = projectInput.extend({
   clientName: optionalText,
+  name: optionalText,
+});
+
+export const clientImportInput = clientInput.extend({
   name: optionalText,
 });
 

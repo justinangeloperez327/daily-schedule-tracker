@@ -1,4 +1,10 @@
-export type CatalogKind = "projects" | "employees" | "equipments";
+export type CatalogKind = "projects" | "clients" | "employees" | "equipments";
+
+export type Client = {
+  id: string;
+  name: string;
+  projectCount: number;
+};
 
 export type Project = {
   id: string;
@@ -6,6 +12,7 @@ export type Project = {
   jobNo: string | null;
   rev: string;
   clientName: string;
+  clientId: string | null;
   mainCategory: string;
   subCategory: string;
   name: string;

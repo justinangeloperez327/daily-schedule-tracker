@@ -13,7 +13,11 @@ model Project {
   soNo            String               @default("")
   jobNo           String?
   rev             String               @default("")
+  // clientName mirrors the linked Client's name so existing screens, exports and
+  // Excel imports keep working; clientId is the link to the Clients table.
   clientName      String
+  clientId        String?
+  client          Client?              @relation(fields: [clientId], references: [id], onDelete: Restrict)
   mainCategory    String               @default("")
   subCategory     String               @default("")
   name            String
@@ -30,6 +34,16 @@ model Project {
 
   @@index([jobNo, rev])
   @@index([name])
+  @@index([clientId])
+}
+
+// Master list of clients. Each distinct client name used on projects is one row.
+model Client {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  projects  Project[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
 
 // The same employee can be assigned to multiple jobs, as foreman and/or labour.

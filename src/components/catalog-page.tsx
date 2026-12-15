@@ -18,7 +18,7 @@ import { SortableTableHead, type TableSortDirection } from "@/components/ui/sort
 import { compareTableValues } from "@/lib/table-sort";
 import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import type { CatalogKind } from "@/lib/catalog";
-import { catalogConfigs, emptyCatalogDraft } from "@/lib/catalog-config";
+import { catalogConfigs, editableCatalogFields, emptyCatalogDraft } from "@/lib/catalog-config";
 import { apiRequest } from "@/lib/http";
 import { projectStatusTone } from "@/lib/project-status";
 
@@ -86,6 +86,7 @@ function getValue(record: CatalogRow, key: string): string {
 
 export function CatalogPage({ kind }: { kind: CatalogKind }) {
   const config = catalogConfigs[kind];
+  const formFields = editableCatalogFields(kind);
   const router = useRouter();
   const [records, setRecords] = React.useState<CatalogRow[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -158,7 +159,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
       return wanted === EMPTY_FILTER ? value === "" : value.toLowerCase() === wanted!.toLowerCase();
     }))
     .sort((a, b) => {
-      const isRate = kind === "equipments" && (sort.key === "ratePerDay" || sort.key === "ratePerHour");
+      const isRate = config.fields.find((field) => field.key === sort.key)?.type === "number";
       const aValue = getValue(a, sort.key);
       const bValue = getValue(b, sort.key);
       const primary = isRate
@@ -193,7 +194,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
 
   function edit(record: CatalogRow) {
     setEditingId(record.id);
-    setDraft(Object.fromEntries(config.fields.map((field) => [field.key, getValue(record, field.key)])));
+    setDraft(Object.fromEntries(formFields.map((field) => [field.key, getValue(record, field.key)])));
     setFormError("");
     setDialogOpen(true);
   }
@@ -205,7 +206,7 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
     setFormError("");
 
     const payload: Record<string, string> = {};
-    for (const field of config.fields) payload[field.key] = (draft[field.key] ?? "").trim();
+    for (const field of formFields) payload[field.key] = (draft[field.key] ?? "").trim();
 
     try {
       const record = await apiRequest<CatalogRow>(
@@ -254,7 +255,10 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
   }
 
   async function onImported(result: ImportResult) {
-    setNotice("Excel import complete: " + result.created + " of " + result.total + " rows added, including any duplicates.");
+    setNotice(kind === "clients"
+      ? "Excel import complete: " + result.created + " new " + (result.created === 1 ? "client" : "clients") +
+        " added, " + result.skipped + " already listed or blank."
+      : "Excel import complete: " + result.created + " of " + result.total + " rows added, including any duplicates.");
     try {
       await loadRecords();
     } catch (cause) {
@@ -342,7 +346,8 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
         <Table
           className={kind === "projects"
             ? "min-w-[1150px] table-fixed"
-            : kind === "equipments" ? "min-w-[760px] table-auto" : "min-w-[960px] table-auto"}
+            : kind === "equipments" ? "min-w-[760px] table-auto"
+              : kind === "clients" ? "min-w-[480px] table-auto" : "min-w-[960px] table-auto"}
           containerClassName={kind === "projects" ? "max-h-[calc(100dvh-15rem)] overflow-y-auto" : undefined}
         >
           <TableHeader className="bg-[#f6f8fb]">
@@ -536,11 +541,13 @@ export function CatalogPage({ kind }: { kind: CatalogKind }) {
           <DialogHeader>
             <DialogTitle>{editingId ? "Edit" : "Add"} {config.singular.toLowerCase()}</DialogTitle>
             <DialogDescription>
-              {editingId ? "Update the existing record." : "Create a record that can be used in schedules."}
+              {editingId
+                ? kind === "clients" ? "Renaming a client also renames it on its projects." : "Update the existing record."
+                : kind === "clients" ? "Add a client that projects can use." : "Create a record that can be used in schedules."}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-            {config.fields.map((field) => {
+            {formFields.map((field) => {
               const isLong = ["descriptions", "paymentTerms", "remarks"].includes(field.key);
               return (
                 <div key={field.key} className={"space-y-2 " + (isLong ? "sm:col-span-2" : "")}>

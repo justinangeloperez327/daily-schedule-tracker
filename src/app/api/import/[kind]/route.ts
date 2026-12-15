@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getPrisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { apiError, parseJson } from "@/lib/api-response";
-import { employeeImportInput, equipmentImportInput, projectImportInput } from "@/lib/validation";
+import { clientImportInput, employeeImportInput, equipmentImportInput, projectImportInput } from "@/lib/validation";
+import { clientKey, resolveProjectClients } from "@/lib/client-server";
 import type { CatalogKind } from "@/lib/catalog";
 
 export const runtime = "nodejs";
@@ -20,7 +21,7 @@ export async function POST(request: Request, context: Context) {
   try {
     await requireUser();
     const { kind } = await context.params;
-    if (kind !== "projects" && kind !== "employees" && kind !== "equipments") {
+    if (kind !== "projects" && kind !== "clients" && kind !== "employees" && kind !== "equipments") {
       return NextResponse.json({ error: "Invalid import category." }, { status: 404 });
     }
 
@@ -30,11 +31,30 @@ export async function POST(request: Request, context: Context) {
 
     const prisma = getPrisma();
     let created = 0;
+    let skipped = 0;
+    let message = "All valid rows were imported, including duplicates and incomplete records.";
 
     // Each valid Excel row is inserted as its own record. Duplicates are permitted.
     // Keep one createMany per import for transaction-level all-or-nothing behavior.
     if (kind === "projects") {
-      created = (await prisma.project.createMany({ data: parsed.projects })).count;
+      created = await prisma.$transaction(async (tx) => {
+        const clientFor = await resolveProjectClients(tx, parsed.projects.map((project) => project.clientName));
+        const data = parsed.projects.map((project) => ({ ...project, ...clientFor(project.clientName) }));
+        return (await tx.project.createMany({ data })).count;
+      });
+    } else if (kind === "clients") {
+      // Client names are unique: rows already in the table (or repeated in the file) are skipped.
+      const existing = new Set((await prisma.client.findMany({ select: { name: true } })).map((client) => clientKey(client.name)));
+      const names: string[] = [];
+      for (const { name } of parsed.clients) {
+        const key = clientKey(name);
+        if (!key || existing.has(key)) continue;
+        existing.add(key);
+        names.push(name);
+      }
+      created = (await prisma.client.createMany({ data: names.map((name) => ({ name })), skipDuplicates: true })).count;
+      skipped = batch.rows.length - created;
+      message = "New clients were added. Blank rows and clients already in the list were skipped.";
     } else if (kind === "employees") {
       created = (await prisma.employee.createMany({ data: parsed.employees })).count;
     } else {
@@ -43,9 +63,9 @@ export async function POST(request: Request, context: Context) {
 
     return NextResponse.json({
       created,
-      skipped: 0,
+      skipped,
       total: batch.rows.length,
-      message: "All valid rows were imported, including duplicates and incomplete records.",
+      message,
     });
   } catch (error) {
     return apiError(error);
@@ -55,19 +75,24 @@ export async function POST(request: Request, context: Context) {
 type InputRow = { rowNumber: number; data: Record<string, string> };
 type ParsedRows = {
   projects: z.infer<typeof projectImportInput>[];
+  clients: z.infer<typeof clientImportInput>[];
   employees: z.infer<typeof employeeImportInput>[];
   equipments: z.infer<typeof equipmentImportInput>[];
   error: string;
 };
 
 function parseRows(kind: CatalogKind, rows: InputRow[]): ParsedRows {
-  const result: ParsedRows = { projects: [], employees: [], equipments: [], error: "" };
+  const result: ParsedRows = { projects: [], clients: [], employees: [], equipments: [], error: "" };
 
   for (const row of rows) {
     if (kind === "projects") {
       const parsed = projectImportInput.safeParse(row.data);
       if (!parsed.success) return rowError(result, row.rowNumber, parsed.error);
       result.projects.push(parsed.data);
+    } else if (kind === "clients") {
+      const parsed = clientImportInput.safeParse(row.data);
+      if (!parsed.success) return rowError(result, row.rowNumber, parsed.error);
+      result.clients.push(parsed.data);
     } else if (kind === "employees") {
       const parsed = employeeImportInput.safeParse(row.data);
       if (!parsed.success) return rowError(result, row.rowNumber, parsed.error);

@@ -1,6 +1,6 @@
 import type ExcelJS from "exceljs";
 import type { CatalogKind } from "@/lib/catalog";
-import { catalogConfigs } from "@/lib/catalog-config";
+import { catalogConfigs, editableCatalogFields } from "@/lib/catalog-config";
 import { normalizeEmployeeStatus } from "@/lib/employee-status";
 
 export type ImportRow = { rowNumber: number; data: Record<string, string> };
@@ -68,7 +68,7 @@ export async function parseCatalogExcel(file: File, kind: CatalogKind): Promise<
   const data = new Uint8Array(await file.arrayBuffer());
   await workbook.xlsx.load(data as unknown as Parameters<typeof workbook.xlsx.load>[0]);
 
-  const fields = catalogConfigs[kind].fields;
+  const fields = editableCatalogFields(kind);
   // Optional employee Status/Remarks columns must not invalidate legacy .xlsx
   // files containing only the original six/seven employee fields.
   const requiredFields = fields.filter((field) => !field.importOptional);
@@ -144,7 +144,7 @@ export async function downloadCatalogTemplate(kind: CatalogKind): Promise<void> 
   const ExcelJS = (await import("exceljs")).default;
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet(catalogConfigs[kind].title);
-  const fields = catalogConfigs[kind].fields;
+  const fields = editableCatalogFields(kind);
   sheet.addRow(fields.map((field) => field.label));
   sheet.getRow(1).height = 28;
   fields.forEach((field, index) => {

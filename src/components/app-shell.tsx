@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, ClipboardCheck, FolderKanban, HardHat, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Truck, UserCog, X,
+  Building2, CalendarDays, ClipboardCheck, FolderKanban, HardHat, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Truck, UserCog, X,
 } from "lucide-react";
 import type { AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ const groups: NavGroup[] = [
     label: "Master data",
     items: [
       { href: "/projects", label: "Projects", icon: FolderKanban },
+      { href: "/clients", label: "Clients", icon: Building2 },
       { href: "/employees", label: "Employees", icon: HardHat },
       { href: "/equipments", label: "Equipments", icon: Truck },
     ],
