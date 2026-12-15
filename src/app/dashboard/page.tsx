@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarPlus, CheckCircle2, ClipboardCheck, ClipboardPlus, CircleAlert, FolderKanban, HardHat, Truck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { siteToday } from "@/lib/site-date";
@@ -22,7 +23,7 @@ function Tile({ label, value, sub, tone, href, icon: Icon }: {
     <>
       <span className="flex items-center justify-between gap-3">
         <span className="text-[13px] font-medium text-muted-foreground">{label}</span>
-        <span className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-[#eef4fb] text-brand ring-1 ring-inset ring-[#dce8f6] sm:flex">
+        <span className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-brand ring-1 ring-inset ring-border sm:flex">
           <Icon className="size-4" aria-hidden="true" />
         </span>
       </span>
@@ -36,7 +37,7 @@ function Tile({ label, value, sub, tone, href, icon: Icon }: {
   );
   const className = "surface block min-w-0 px-4 py-3.5 sm:px-5 sm:py-4";
   return href
-    ? <Link href={href} className={className + " group transition-[border-color,box-shadow] duration-150 hover:border-[#c9d8ea] hover:shadow-[var(--shadow-raised)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"}>{body}</Link>
+    ? <Link href={href} className={className + " group transition-[border-color,box-shadow] duration-150 hover:border-input-hover hover:shadow-[var(--shadow-raised)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"}>{body}</Link>
     : <div className={className}>{body}</div>;
 }
 
@@ -138,28 +139,20 @@ export default async function DashboardPage() {
 
   return (
     <main className="page">
-      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="technical-eyebrow mb-1">{dateLabel(today)}</p>
-          <h1 className="page-title">
-            Welcome back, {user.name.split(" ")[0]}
-          </h1>
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+      <PageHeader eyebrow={dateLabel(today)} title={"Welcome back, " + user.name.split(" ")[0]} actions={<>
           <Link href="/schedules/new" className={buttonVariants({ variant: "outline" })}>
             <CalendarPlus className="size-4" aria-hidden="true" /> Create schedule
           </Link>
           <Link href="/site-reports/new" className={buttonVariants()}>
             <ClipboardPlus className="size-4" aria-hidden="true" /> New site report
           </Link>
-        </div>
-      </div>
+      </>} />
 
       <section aria-label="Today at a glance" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Tile label="Jobs dispatched today" value={dispatchedProjects.size}
           sub={jobs.length + " team dispatch" + (jobs.length === 1 ? "" : "es")}
           href={schedules[0] ? "/schedules/" + schedules[0].id : "/schedules"} icon={Truck} />
-        <Tile label="Site reports today" value={<>{reportedProjects}<span className="text-lg font-medium text-[#9aa7b8]"> / {dispatchedProjects.size}</span></>}
+        <Tile label="Site reports today" value={<>{reportedProjects}<span className="text-lg font-medium text-muted-foreground/70"> / {dispatchedProjects.size}</span></>}
           sub={dispatchedProjects.size === 0 ? "Nothing dispatched" : missingReports ? missingReports + " still missing" : "All jobs reported"}
           tone={dispatchedProjects.size === 0 ? undefined : missingReports ? "warn" : "ok"} href="/site-reports" icon={ClipboardCheck} />
         <Tile label="Labour reported today" value={labourToday} sub={otToday + " OT hours"} icon={HardHat} />
@@ -248,7 +241,7 @@ export default async function DashboardPage() {
                           {trackerTypeLabels[row.type as TrackerType] ?? row.type} · {row.items} item{row.items === 1 ? "" : "s"} · {row.approved} WIR approved
                         </span>
                       </span>
-                      <span className="h-2 overflow-hidden rounded-full bg-[#e8edf4]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={row.label + " progress"}>
+                      <span className="h-2 overflow-hidden rounded-full bg-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={row.label + " progress"}>
                         <span className="block h-full rounded-full bg-gradient-to-r from-[#2f6fb3] to-[#4b8bd0]" style={{ width: percent + "%" }} />
                       </span>
                       <span className="font-mono text-xs tabular-nums text-muted-foreground sm:w-12 sm:text-right">{percent}%</span>

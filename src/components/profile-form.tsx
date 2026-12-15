@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthUser } from "@/lib/auth";
@@ -12,7 +13,7 @@ import { apiRequest } from "@/lib/http";
 function Message({ tone, text }: { tone: "error" | "ok"; text: string }) {
   return tone === "error"
     ? <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-destructive">{text}</p>
-    : <p role="status" className="rounded-md border border-[#C6DCD0] bg-[#F3F8F4] px-3 py-2 text-sm text-[#315C43]">{text}</p>;
+    : <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{text}</p>;
 }
 
 export function ProfileForm({ user }: { user: AuthUser }) {
@@ -60,9 +61,7 @@ export function ProfileForm({ user }: { user: AuthUser }) {
 
   return (
     <main className="page">
-      <div className="mb-4">
-        <h1 className="page-title">Profile</h1>
-      </div>
+      <PageHeader title="Profile" />
       <div className="grid max-w-4xl gap-4 lg:grid-cols-2">
         <form onSubmit={saveName} noValidate className="space-y-4 surface p-5 sm:p-6">
           <h2 className="text-[15px] font-semibold text-primary">Account</h2>

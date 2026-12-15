@@ -6,6 +6,7 @@ import {
   ClipboardList, Columns3, Plus, Search, SlidersHorizontal, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -235,7 +236,7 @@ export function EmployeeDirectory() {
     if (key === "name") {
       return <span className="block truncate font-semibold text-primary" title={employee.remarks ? employee.name + " — Remarks: " + employee.remarks : employee.name}>{text}</span>;
     }
-    return <span className={"block truncate " + (key === "employeeCode" ? "font-mono tabular-nums font-medium text-steel" : "text-[#50677F]")} title={text}>{text}</span>;
+    return <span className={"block truncate " + (key === "employeeCode" ? "font-mono tabular-nums font-medium text-steel" : "text-muted-foreground")} title={text}>{text}</span>;
   }
 
   // A fixed 48px row height kept the directory tall even with smaller padding.
@@ -245,18 +246,13 @@ export function EmployeeDirectory() {
 
   return (
     <main className="page">
-      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div>
-          <h1 className="page-title">Employees</h1>
-        </div>
-        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
+      <PageHeader title="Employees" actions={<>
           <ImportExcelDialog kind="employees" onImported={onImported} />
           <Button className="w-full sm:w-auto" onClick={addEmployee}><Plus className="size-4" /> Add employee</Button>
-        </div>
-      </div>
+      </>} />
 
       {error && <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-destructive">{error}</p>}
-      {notice && <p role="status" className="mb-4 rounded-md border border-border bg-white px-3 py-2 text-sm">{notice}</p>}
+      {notice && <p role="status" className="mb-4 rounded-md border border-border bg-card px-3 py-2 text-sm">{notice}</p>}
       <section className="min-w-0 surface">
         <div className="flex flex-col gap-4 border-b border-border px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
           <div>
@@ -283,7 +279,7 @@ export function EmployeeDirectory() {
                 aria-label="Table density"
                 value={density}
                 onChange={(event) => setDensity(event.target.value as Density)}
-                className="h-9 rounded-lg border border-input bg-white pl-3 text-sm text-foreground"
+                className="h-9 rounded-lg border border-input bg-card pl-3 text-sm text-foreground"
               >
                 <option value="comfortable">Comfortable</option>
                 <option value="compact">Compact</option>
@@ -291,12 +287,12 @@ export function EmployeeDirectory() {
             </label>
             <details className="relative">
               <summary
-                className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-lg border border-input bg-white px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 [&::-webkit-details-marker]:hidden"
+                className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 [&::-webkit-details-marker]:hidden"
                 aria-label="Choose visible employee columns"
               >
                 <Columns3 className="size-4" /> Columns <ChevronDown className="size-3.5" />
               </summary>
-              <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-lg border border-border bg-white p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-lg border border-border bg-card p-2 shadow-lg">
                 <p className="px-2 pb-2 text-xs font-semibold text-muted-foreground">Visible columns</p>
                 {columns.map((column) => (
                   <label key={column.key} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted">
@@ -319,12 +315,12 @@ export function EmployeeDirectory() {
         <div className="grid grid-cols-2 gap-2 border-b border-border px-3 py-3 sm:flex sm:flex-wrap sm:items-end sm:gap-3 sm:px-6">
           <SlidersHorizontal aria-hidden="true" className="mb-2.5 hidden size-4 text-muted-foreground sm:block" />
           {(["designation", "location", "category", "status"] as FilterKey[]).map((key) => (
-            <label key={key} className="flex min-w-0 flex-col gap-1 text-xs font-medium text-[#50677F] sm:min-w-[142px]">
+            <label key={key} className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted-foreground sm:min-w-[142px]">
               {key === "designation" ? "Designation" : key === "location" ? "Location" : key === "category" ? "Category" : "Status"}
               <select
                 value={filters[key]}
                 onChange={(event) => updateFilter(key, event.target.value)}
-                className="h-9 w-full min-w-0 rounded-lg border border-input bg-white pl-3 text-sm font-normal text-foreground sm:max-w-[200px]"
+                className="h-9 w-full min-w-0 rounded-lg border border-input bg-card pl-3 text-sm font-normal text-foreground sm:max-w-[200px]"
               >
                 <option value="">All {key === "status" ? "statuses" : key === "category" ? "categories" : key + "s"}</option>
                 {filterChoices[key].map((choice) => (
@@ -456,7 +452,7 @@ export function EmployeeDirectory() {
                     required
                     value={draft.status ?? "Active"}
                     onChange={(event) => setDraft((current) => ({ ...current, status: event.target.value }))}
-                    className="flex h-9 w-full rounded-lg border border-input bg-white pl-3 text-sm"
+                    className="flex h-9 w-full rounded-lg border border-input bg-card pl-3 text-sm"
                   >
                     {employeeStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
                   </select>

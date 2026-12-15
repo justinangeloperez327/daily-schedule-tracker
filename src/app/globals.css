@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Dark mode follows the .dark class on <html>, set before paint from the saved Light / Dark / System choice. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Quiet Technical, refined: deep navy, one clear blue accent, cool neutral surfaces. */
   --radius: 0.625rem;
@@ -21,14 +24,95 @@
   --destructive: #c4383e;
   --border: #e1e7ef;
   --input: #d3dce7;
+  --input-hover: #b9c6d6;
   --ring: #2f6fb3;
   --brand: #2f6fb3;
   --steel-blue: #2f629b;
   --table-head: #f8fafc;
   --table-hover: #f3f7fc;
   --table-focus: #ebf2fb;
+  --track: #e8edf4;
+  --sidebar: #13243a;
+  --selection: #d3e4f8;
+  --scrollbar: #c9d3df;
   --shadow-card: 0 1px 2px rgba(16, 32, 56, 0.04), 0 1px 3px rgba(16, 32, 56, 0.03);
   --shadow-raised: 0 1px 2px rgba(16, 32, 56, 0.05), 0 6px 16px -4px rgba(16, 32, 56, 0.08);
+  color-scheme: light;
+}
+
+/* Dark: deep blue-black surfaces, light navy-white text, the same blue accent a step brighter. */
+.dark {
+  --background: #0a111c;
+  --foreground: #dfe6ef;
+  --card: #111a27;
+  --card-foreground: #dfe6ef;
+  --popover: #141f2e;
+  --popover-foreground: #dfe6ef;
+  --primary: #e8eef6;
+  --primary-foreground: #0c1524;
+  --secondary: #1a2636;
+  --secondary-foreground: #c6d6ea;
+  --muted: #162131;
+  --muted-foreground: #8e9cb0;
+  --accent: #17273c;
+  --accent-foreground: #e8eef6;
+  --destructive: #e5555b;
+  --border: #223043;
+  --input: #2b3a4f;
+  --input-hover: #3b4d66;
+  --ring: #5b9be0;
+  --brand: #6aa6e8;
+  --steel-blue: #7fb0e6;
+  --table-head: #0f1824;
+  --table-hover: #152234;
+  --table-focus: #182840;
+  --track: #223043;
+  --sidebar: #0c1522;
+  --selection: #234a77;
+  --scrollbar: #33445b;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px -6px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+
+  /* Status tints (badges, alerts, notices) use Tailwind's 50-300 and 700-800 shades.
+     In dark mode they become translucent tints with light text instead of pale fills. */
+  --color-red-50: rgb(239 68 68 / 0.12);
+  --color-red-100: rgb(239 68 68 / 0.18);
+  --color-red-200: rgb(239 68 68 / 0.32);
+  --color-red-300: rgb(239 68 68 / 0.4);
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-amber-50: rgb(245 158 11 / 0.12);
+  --color-amber-100: rgb(245 158 11 / 0.18);
+  --color-amber-200: rgb(245 158 11 / 0.3);
+  --color-amber-300: rgb(245 158 11 / 0.4);
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-emerald-50: rgb(16 185 129 / 0.12);
+  --color-emerald-100: rgb(16 185 129 / 0.18);
+  --color-emerald-200: rgb(16 185 129 / 0.3);
+  --color-emerald-300: rgb(16 185 129 / 0.4);
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-green-50: rgb(34 197 94 / 0.12);
+  --color-green-200: rgb(34 197 94 / 0.3);
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+  --color-blue-50: rgb(59 130 246 / 0.14);
+  --color-blue-100: rgb(59 130 246 / 0.2);
+  --color-blue-200: rgb(59 130 246 / 0.32);
+  --color-blue-300: rgb(59 130 246 / 0.42);
+  --color-blue-700: #93c5fd;
+  --color-blue-800: #bfdbfe;
+  --color-slate-50: rgb(148 163 184 / 0.1);
+  --color-slate-100: rgb(148 163 184 / 0.14);
+  --color-slate-200: rgb(148 163 184 / 0.24);
+  --color-slate-300: rgb(148 163 184 / 0.32);
+  --color-slate-600: #b6c2d1;
+  --color-slate-700: #cbd5e1;
+  --color-gray-50: rgb(156 163 175 / 0.1);
+  --color-gray-200: rgb(156 163 175 / 0.24);
+  --color-gray-600: #c3c8d0;
 }
 
 @theme inline {
@@ -49,6 +133,9 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-hover: var(--input-hover);
+  --color-track: var(--track);
+  --color-sidebar: var(--sidebar);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-steel: var(--steel-blue);
@@ -70,14 +157,15 @@
     text-rendering: optimizeLegibility;
   }
   button { cursor: pointer; }
-  ::selection { background: #d3e4f8; color: #13243a; }
+  ::selection { background: var(--selection); color: var(--foreground); }
 
   /* One look for every native select: no browser bevel, a quiet chevron, the same border as inputs. */
   select:not([multiple]):not([size]) {
     appearance: none;
     -webkit-appearance: none;
     padding-right: 2rem !important;
-    background-color: #fff;
+    background-color: var(--card);
+    color: var(--foreground);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.6rem center;
@@ -85,7 +173,11 @@
     border-radius: 0.5rem;
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
-  select:not([multiple]):not([size]):hover:not(:disabled) { border-color: #b9c6d6; }
+  select:not([multiple]):not([size]):hover:not(:disabled) { border-color: var(--input-hover); }
+  .dark select:not([multiple]):not([size]) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  option { background-color: var(--popover); color: var(--popover-foreground); }
   select:focus-visible {
     outline: none;
     border-color: var(--ring);
@@ -98,7 +190,7 @@
   input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; }
 
   /* Thin, quiet scrollbars inside tables and panels. */
-  * { scrollbar-width: thin; scrollbar-color: #c9d3df transparent; }
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
 }
 
 /* White card surface used by every panel, table and tile. */
@@ -141,7 +233,7 @@
     color: var(--muted-foreground);
     transition: background-color 150ms ease, color 150ms ease;
   }
-  .back-link:hover { color: var(--foreground); background: #e9eef5; }
+  .back-link:hover { color: var(--foreground); background: var(--muted); }
   .back-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(47, 111, 179, 0.25); }
 
   .technical-eyebrow {

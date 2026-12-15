@@ -47,7 +47,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   let from = 0;
   merged.forEach(({ start, end }, index) => {
     if (start > from) segments.push(text.slice(from, start));
-    segments.push(<mark key={index} className="rounded-sm bg-[#DDEBFA] text-inherit">{text.slice(start, end)}</mark>);
+    segments.push(<mark key={index} className="rounded-sm bg-accent text-inherit">{text.slice(start, end)}</mark>);
     from = end;
   });
   if (from < text.length) segments.push(text.slice(from));
@@ -207,7 +207,7 @@ export function SearchCombobox({ label, value, onValueChange, options, placehold
           }
         }}
         className={cn(
-          "h-10 w-full min-w-0 rounded-lg border border-input bg-white pl-9 pr-9 text-sm shadow-[0_1px_1px_rgba(16,32,56,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-[#b9c6d6]",
+          "h-10 w-full min-w-0 rounded-lg border border-input bg-card pl-9 pr-9 text-sm shadow-[0_1px_1px_rgba(16,32,56,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-input-hover",
           "text-foreground outline-none placeholder:text-muted-foreground",
           "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
           "disabled:cursor-not-allowed disabled:opacity-50"
@@ -222,7 +222,7 @@ export function SearchCombobox({ label, value, onValueChange, options, placehold
           aria-label={label + " options"}
           style={{ position: "fixed", zIndex: 100, top: position.top, left: position.left,
             width: position.width, maxHeight: position.maxHeight }}
-          className="overflow-y-auto overscroll-contain rounded-lg border border-border bg-white p-1.5 shadow-xl"
+          className="overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1.5 shadow-xl"
         >
           {filtered.length === 0 ? (
             <p className="px-3 py-4 text-sm text-muted-foreground">No matching records.</p>

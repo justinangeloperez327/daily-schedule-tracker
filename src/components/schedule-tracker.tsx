@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { CalendarDays, ClipboardList, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import { SortableTableHead, type TableSortDirection } from "@/components/ui/sortable-table-head";
@@ -99,14 +100,11 @@ export function ScheduleTracker() {
 
   return (
     <main className="page">
-      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-        <div>
-          <h1 className="page-title">Schedules</h1>
-        </div>
+      <PageHeader title="Schedules" actions={
         <Button asChild className="w-full sm:w-auto">
           <Link href="/schedules/new"><Plus className="size-4" /> Create schedule</Link>
         </Button>
-      </div>
+      } />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4">
         <div className="surface flex items-center justify-between gap-3 px-4 py-3">
@@ -145,7 +143,7 @@ export function ScheduleTracker() {
                 value={density}
                 onChange={(event) => setDensity(event.target.value as "comfortable" | "compact")}
                 aria-label="Schedule table density"
-                className="h-9 rounded-lg border border-input bg-white pl-3 text-sm text-foreground"
+                className="h-9 rounded-lg border border-input bg-card pl-3 text-sm text-foreground"
               >
                 <option value="comfortable">Comfortable</option>
                 <option value="compact">Compact</option>

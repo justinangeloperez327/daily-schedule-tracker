@@ -15,7 +15,7 @@ const REFRESH_MS = 60_000;
 
 const kindIcon: Record<NotificationKind, { icon: React.ComponentType<{ className?: string }>; tone: string }> = {
   missing_report: { icon: ClipboardX, tone: "bg-amber-50 text-amber-700" },
-  new_report: { icon: ClipboardCheck, tone: "bg-[#EAF2FC] text-steel" },
+  new_report: { icon: ClipboardCheck, tone: "bg-accent text-steel" },
   wir_issue: { icon: AlertTriangle, tone: "bg-red-50 text-red-700" },
 };
 
@@ -76,7 +76,7 @@ export function NotificationBell() {
       >
         <Bell className="size-[18px]" aria-hidden="true" />
         {feed.unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 font-mono text-[10px] font-semibold text-white ring-2 ring-white">
+          <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 font-mono text-[10px] font-semibold text-white ring-2 ring-card">
             {badge}
           </span>
         )}
@@ -106,7 +106,7 @@ export function NotificationBell() {
                     <li key={item.id}>
                       <Link href={item.href} onClick={() => setOpen(false)}
                         className={cn("flex gap-3 px-4 py-3 hover:bg-[var(--table-hover)] focus-visible:bg-[var(--table-focus)] focus-visible:outline-none",
-                          item.unread && "bg-[#F7FAFE]")}>
+                          item.unread && "bg-muted")}>
                         <span className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md", tone)}>
                           <Icon className="size-4" aria-hidden="true" />
                         </span>

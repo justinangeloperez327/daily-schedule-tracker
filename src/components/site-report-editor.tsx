@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Clock, NotebookPen, Plus, Save, Trash2, Truck, Users } from "lucide-react";
+import { AlertTriangle, Clock, NotebookPen, Plus, Save, Trash2, Truck, Users } from "lucide-react";
 import { SearchCombobox, type ComboboxOption } from "@/components/ui/search-combobox";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -39,7 +40,7 @@ function blankRows<T>(count: number, make: () => T) {
   return Array.from({ length: count }, make);
 }
 
-const selectClass = "h-10 w-full min-w-0 rounded-lg border border-input bg-white pl-3 text-sm tabular-nums disabled:opacity-50";
+const selectClass = "h-10 w-full min-w-0 rounded-lg border border-input bg-card pl-3 text-sm tabular-nums disabled:opacity-50";
 
 export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId?: string; initialProjectId?: string }) {
   const router = useRouter();
@@ -213,20 +214,14 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
 
   return (
     <main className="page pb-0">
-      <Link href="/site-reports" className="back-link">
-        <ArrowLeft className="size-4" aria-hidden="true" /> Site reports
-      </Link>
-      <div className="mb-6">
-        <h1 className="page-title">
-          {reportId ? "Edit site report" : "New site report"}
-        </h1>
+      <PageHeader back={{ href: "/site-reports", label: "Site reports" }} title={reportId ? "Edit site report" : "New site report"}>
         <p className="mt-1 text-sm text-muted-foreground">
           {meta
             ? (meta.createdBy ? "Submitted by " + meta.createdBy + " · " : "") + "Last updated " +
               new Date(meta.updatedAt).toLocaleString("en-AE", { dateStyle: "medium", timeStyle: "short" })
             : "Record who worked on the job today, their hours, and the vehicles used."}
         </p>
-      </div>
+      </PageHeader>
 
       {loading ? (
         <div className="mb-12 surface px-4 py-12 text-center text-sm text-muted-foreground">Loading report and directories...</div>
@@ -247,7 +242,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
               </div>
             </div>
             {(project || date) && (
-              <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-lg border border-border bg-[#F7FAFE] px-4 py-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-lg border border-border bg-muted px-4 py-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                   <dt className="text-xs text-muted-foreground">Project</dt>
                   <dd className="truncate font-medium">{project ? project.name || "Project name not recorded" : "—"}</dd>
@@ -264,16 +259,16 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
           <FormSection step={2} icon={Users} title="Labour"
             description={"At least one employee. " + filledLabours.length + " selected. Empty rows are ignored."}
             aside={
-              <div className="flex flex-wrap items-end gap-2 rounded-lg border border-border bg-[#F7FAFE] p-2.5">
+              <div className="flex flex-wrap items-end gap-2 rounded-lg border border-border bg-muted p-2.5">
                 <p className="flex w-full items-center gap-1.5 text-xs font-medium text-muted-foreground"><Clock className="size-3.5" aria-hidden="true" /> Default shift</p>
                 <label className="space-y-1">
                   <span className="block text-[11px] text-muted-foreground">Time in</span>
-                  <Input type="time" className="h-9 w-[7.5rem] bg-white" value={defaultIn} disabled={disabled}
+                  <Input type="time" className="h-9 w-[7.5rem] bg-card" value={defaultIn} disabled={disabled}
                     onChange={(event) => setDefaultIn(event.target.value)} />
                 </label>
                 <label className="space-y-1">
                   <span className="block text-[11px] text-muted-foreground">Time out</span>
-                  <Input type="time" className="h-9 w-[7.5rem] bg-white" value={defaultOut} disabled={disabled}
+                  <Input type="time" className="h-9 w-[7.5rem] bg-card" value={defaultOut} disabled={disabled}
                     onChange={(event) => setDefaultOut(event.target.value)} />
                 </label>
                 <Button type="button" variant="outline" size="sm" className="h-9" disabled={disabled || !defaultIn || !defaultOut}
@@ -287,7 +282,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
                 report on this date. Check their hours aren&apos;t counted twice. You can still submit.
               </p>
             )}
-            <div className={"hidden gap-x-2 border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5d6b7e] md:grid " + LABOUR_GRID}>
+            <div className={"hidden gap-x-2 border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground md:grid " + LABOUR_GRID}>
               <span>#</span><span>Employee</span><span>Time in</span><span>Time out</span><span className="text-right">Hours</span><span>OT hours</span><span />
             </div>
             <ol className="divide-y divide-border/80">
@@ -352,7 +347,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
           {/* 3. Equipment */}
           <FormSection step={3} icon={Truck} title="Equipment"
             description={"Optional. " + filledVehicles.length + " vehicle" + (filledVehicles.length === 1 ? "" : "s") + " selected."}>
-            <div className={"hidden gap-x-2 border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5d6b7e] md:grid " + EQUIPMENT_GRID}>
+            <div className={"hidden gap-x-2 border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground md:grid " + EQUIPMENT_GRID}>
               <span>#</span><span>Vehicle no.</span><span>Description</span><span />
             </div>
             <ol className="divide-y divide-border/80">
@@ -406,7 +401,7 @@ export function SiteReportEditor({ reportId, initialProjectId = "" }: { reportId
       )}
 
       {/* Sticky summary and submit */}
-      <div className="sticky bottom-0 z-30 -mx-3 mt-6 border-t border-border bg-white/95 px-3 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 2xl:-mx-10 2xl:px-10">
+      <div className="sticky bottom-0 z-30 -mx-3 mt-6 border-t border-border bg-card/95 px-3 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 2xl:-mx-10 2xl:px-10">
         {error && <p role="alert" className="mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-destructive">{error}</p>}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -442,7 +437,7 @@ function FormSection({ step, icon: Icon, title, description, aside, children }: 
     <section className="min-w-0 surface p-4 sm:p-6">
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-xs font-semibold text-white">{step}</span>
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-xs font-semibold text-primary-foreground">{step}</span>
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               {title}{Icon && <Icon className="size-4 text-muted-foreground" aria-hidden="true" />}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ClipboardList, Download, Eye, Pencil, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -20,7 +21,7 @@ import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import type { CatalogKind } from "@/lib/catalog";
 import { catalogConfigs, editableCatalogFields, emptyCatalogDraft } from "@/lib/catalog-config";
 import { apiRequest } from "@/lib/http";
-import { projectStatusTone } from "@/lib/project-status";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 type CatalogRow = { id: string; [key: string]: unknown };
 
@@ -73,7 +74,7 @@ const stickyEdgeShadow = "shadow-[inset_-1px_0_0_var(--border)]";
 
 // Small muted caps in the body font, sticky so headings stay visible while scrolling.
 const headClass =
-  "sticky top-0 z-20 h-10 whitespace-nowrap bg-[var(--table-head)] px-4 py-2 text-[11px] font-semibold tracking-[0.06em] text-[#5d6b7e] shadow-[inset_0_-1px_0_var(--border)]";
+  "sticky top-0 z-20 h-10 whitespace-nowrap bg-[var(--table-head)] px-4 py-2 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]";
 
 // Quick row actions: shown on hover or keyboard focus, always shown on touch screens.
 const hoverActionsClass =
@@ -298,13 +299,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
 
   return (
     <main className="page">
-      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-        <div>
-          <h1 className="page-title">
-            {config.title}
-          </h1>
-        </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <PageHeader title={config.title} actions={<>
           <ImportExcelDialog kind={kind} onImported={onImported} />
           {kind === "projects" && (
             <Button
@@ -320,8 +315,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
           <Button onClick={addNew}>
             <Plus /> Add {config.singular.toLowerCase()}
           </Button>
-        </div>
-      </div>
+      </>} />
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
       {notice && <p role="status" className="mb-4 text-sm text-foreground">{notice}</p>}
       <section className="min-w-0 surface">
@@ -352,7 +346,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                   setFilters((current) => ({ ...current, [filter.key]: value || undefined }));
                   setPage(1);
                 }}
-                className={"h-9 w-full min-w-0 rounded-lg border bg-white pl-3 text-sm sm:w-[170px] " +
+                className={"h-9 w-full min-w-0 rounded-lg border bg-card pl-3 text-sm sm:w-[170px] " +
                   (filters[filter.key] ? "border-steel text-primary" : "border-input text-foreground")}
               >
                 <option value="">{filter.all}</option>
@@ -383,13 +377,13 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
         {clientFilter && (
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5 sm:px-6">
             <span className="text-xs text-muted-foreground">Showing projects for</span>
-            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#BFD5EE] bg-[#EAF2FC] py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary">
+            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-input-hover bg-accent py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary">
               <span className="truncate">Client: {clientFilter}</span>
               <Link
                 href="/projects"
                 aria-label={"Remove client filter " + clientFilter}
                 title="Show all clients"
-                className="inline-flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                className="inline-flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
               >
                 <X aria-hidden="true" className="size-3.5" />
               </Link>
@@ -455,11 +449,11 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                     key={field.key}
                     className={"py-1" +
                       (kind === "projects"
-                        ? " px-3 align-middle text-sm leading-5 text-[#50677F]" +
+                        ? " px-3 align-middle text-sm leading-5 text-muted-foreground" +
                           (field.key === stickyProjectColumn
-                            ? " sticky left-0 z-10 bg-white transition-colors duration-150 group-hover:bg-[var(--table-hover)] " + stickyEdgeShadow
+                            ? " sticky left-0 z-10 bg-card transition-colors duration-150 group-hover:bg-[var(--table-hover)] " + stickyEdgeShadow
                             : "")
-                        : " min-w-[116px] max-w-[360px] px-4 align-middle text-sm leading-5 text-[#50677F]")}
+                        : " min-w-[116px] max-w-[360px] px-4 align-middle text-sm leading-5 text-muted-foreground")}
                     title={value}
                   >
                     {kind === "projects" ? (
@@ -473,11 +467,7 @@ function CatalogPageContent({ kind }: { kind: CatalogKind }) {
                       ) : !value.trim() ? (
                         <span className="text-xs text-muted-foreground">{projectEmptyLabel[field.key] ?? "Not set"}</span>
                       ) : field.key === "status" ? (
-                        <span className={"inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium " +
-                          projectStatusTone(value)}>
-                          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
-                          <span className="truncate">{value}</span>
-                        </span>
+                        <StatusBadge status={value} />
                       ) : field.key === "jobNo" || field.key === "soNo" ? (
                         <span className="block truncate font-mono text-[13px] text-steel">{value}</span>
                       ) : field.key === "clientName" ? (

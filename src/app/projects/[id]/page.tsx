@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, ClipboardList, ClipboardPlus, FileText, Info } from "lucide-react";
+import { ClipboardList, ClipboardPlus, FileText, Info } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getPrisma } from "@/lib/prisma";
 import { trackerTypeForProject, trackerTypeLabels } from "@/lib/project-tracker";
 import { ProjectTrackerPanel } from "@/components/project-tracker-panel";
 import { dateLabel } from "@/lib/schedule";
-import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { projectStatusTone as statusTone } from "@/lib/project-status";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -59,26 +59,18 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
 
   return (
     <main className="page pb-16">
-      <Link href="/projects" className="back-link">
-        <ArrowLeft className="size-4" aria-hidden="true" /> Projects
-      </Link>
-
-      {/* Header */}
-      <header className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 max-w-4xl">
-          <p className="technical-eyebrow mb-1">
-            Project{project.subCategory ? " · " + project.subCategory : ""}
-          </p>
-          <h1 className="page-title break-words [overflow-wrap:anywhere]">
-            {project.name || "Unnamed project"}
-          </h1>
+      <PageHeader
+        back={{ href: "/projects", label: "Projects" }}
+        eyebrow={"Project" + (project.subCategory ? " · " + project.subCategory : "")}
+        title={project.name || "Unnamed project"}
+        actions={
+          <Link href={newReportHref} className={buttonVariants()}>
+            <ClipboardPlus className="size-4" aria-hidden="true" /> New site report
+          </Link>
+        }
+      >
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-            {project.status && (
-              <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", statusTone(project.status))}>
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-                {project.status}
-              </span>
-            )}
+            {project.status && <StatusBadge status={project.status} />}
             {project.clientName ? (
               <Link href={"/projects?client=" + encodeURIComponent(project.clientName.trim())}
                 className="text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
@@ -89,13 +81,7 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
             <span className="font-mono text-xs text-steel"><span className="text-muted-foreground">Job </span>{project.jobNo || "—"}</span>
             <span className="font-mono text-xs text-steel"><span className="text-muted-foreground">SO </span>{project.soNo || "—"}</span>
           </div>
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:shrink-0">
-          <Link href={newReportHref} className={buttonVariants()}>
-            <ClipboardPlus className="size-4" aria-hidden="true" /> New site report
-          </Link>
-        </div>
-      </header>
+      </PageHeader>
 
       {/* Summary */}
       <section aria-label="Project summary" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
@@ -114,7 +100,7 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
                   {milestonesDone}/{milestonesTotal} milestones
                 </span>
               </p>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e8edf4]" role="progressbar"
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-track" role="progressbar"
                 aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Tracker progress">
                 <div className="h-full rounded-full bg-gradient-to-r from-[#2f6fb3] to-[#4b8bd0]" style={{ width: percent + "%" }} />
               </div>
@@ -160,7 +146,7 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
               <p className="text-sm font-medium">No site reports yet</p>
               <p className="mt-1 text-xs text-muted-foreground">Daily labour and equipment for this job appear here.</p>
               <Link href={newReportHref}
-                className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-white px-3 text-sm font-medium text-primary hover:bg-accent">
+                className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-medium text-primary hover:bg-accent">
                 <ClipboardPlus className="size-4" aria-hidden="true" /> New site report
               </Link>
             </div>
@@ -203,7 +189,7 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
         {trackerType ? (
           <ProjectTrackerPanel key={project.id} projectId={project.id} trackerType={trackerType} />
         ) : (
-          <div className="rounded-[0.875rem] border border-dashed border-input bg-white/60 px-4 py-10 text-center text-sm text-muted-foreground">
+          <div className="rounded-[0.875rem] border border-dashed border-input bg-card/60 px-4 py-10 text-center text-sm text-muted-foreground">
             No tracker template for the sub category &ldquo;{project.subCategory || project.mainCategory || "not set"}&rdquo;.
             Trackers exist for Substation, Bus Shelters and Guardrail projects.
           </div>

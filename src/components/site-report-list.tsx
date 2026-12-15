@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ClipboardCheck, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -58,14 +59,11 @@ export function SiteReportList() {
 
   return (
     <main className="page">
-      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="page-title">Site daily reports</h1>
-        </div>
+      <PageHeader title="Site daily reports" actions={
         <Button asChild className="w-full sm:w-auto">
           <Link href="/site-reports/new"><Plus /> New site report</Link>
         </Button>
-      </div>
+      } />
 
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
       <section className="min-w-0 surface">

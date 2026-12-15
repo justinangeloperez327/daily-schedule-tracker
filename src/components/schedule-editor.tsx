@@ -3,10 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Download, Plus, Save, X } from "lucide-react";
+import { Download, Plus, Save, X } from "lucide-react";
 import { SearchCombobox, type ComboboxOption } from "@/components/ui/search-combobox";
 import { ResourceChecklist, type PlanningResourceOption } from "@/components/resource-checklist";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { RowActionsMenu } from "@/components/ui/row-actions-menu";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -67,7 +68,7 @@ function SelectField({ label, value, onChange, children }: {
   label: string; value: string; onChange: (value: string) => void; children: React.ReactNode;
 }) {
   return <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}
-    className="h-9 w-full min-w-0 rounded-lg border border-input bg-white pl-3 text-sm">
+    className="h-9 w-full min-w-0 rounded-lg border border-input bg-card pl-3 text-sm">
     {children}
   </select>;
 }
@@ -429,22 +430,18 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
 
   return (
     <main className="page">
-      <Link href="/schedules" className="back-link">
-        <ArrowLeft className="size-4" aria-hidden="true" /> Schedules
-      </Link>
-      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-        <div>
-          <h1 className="page-title">{sheetId ? "Edit schedule" : "Create schedule"}</h1>
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+      <PageHeader
+        back={{ href: "/schedules", label: "Schedules" }}
+        title={sheetId ? "Edit schedule" : "Create schedule"}
+        actions={<>
           <Button className="w-full sm:w-auto" variant="outline" disabled={loading || exporting || rows.length === 0} onClick={exportExcel}>
             <Download /> {exporting ? "Exporting..." : "Export Excel"}
           </Button>
           <Button className="w-full sm:w-auto" disabled={loading || saving || rows.length === 0} onClick={save}>
             <Save /> {saving ? "Saving..." : sheetId ? "Save changes" : "Create schedule"}
           </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       <div className="surface mb-4 grid grid-cols-2 items-center gap-4 px-4 py-3 sm:flex sm:flex-wrap sm:gap-x-8 sm:px-5">
         <div className="space-y-1.5">
@@ -490,7 +487,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[var(--table-head)] px-4 py-2.5 sm:px-5">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold tabular-nums text-white">
+                    <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold tabular-nums text-primary-foreground">
                       {index + 1}
                     </span>
                     <h3 id={"dispatch-job-" + row.key} className="min-w-0 truncate text-sm font-semibold text-primary">
@@ -556,7 +553,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                         maxLength={5000}
                         value={row.dailyTarget}
                         onChange={(event) => patch(row.key, "dailyTarget", event.target.value)}
-                        className="min-h-[96px] w-full resize-y bg-white leading-5"
+                        className="min-h-[96px] w-full resize-y bg-card leading-5"
                         disabled={saving}
                       />
                     </div>
@@ -595,7 +592,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                   </div>
                 </div>
 
-                <div className="border-t border-border bg-[#fafbfd] px-4 py-4 sm:px-5">
+                <div className="border-t border-border bg-muted px-4 py-4 sm:px-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-semibold text-primary">Assigned resources</h4>
                   </div>
@@ -624,12 +621,12 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                             );
                           }}
                           onDrop={(event) => dropResource(event, row.key, field)}
-                          className={"min-w-0 rounded-xl border border-dashed bg-white p-3 transition-colors " +
+                          className={"min-w-0 rounded-xl border border-dashed bg-card p-3 transition-colors " +
                             (isOver
-                              ? "border-steel bg-[#EAF2FC] ring-2 ring-steel/20"
+                              ? "border-steel bg-accent ring-2 ring-steel/20"
                               : matchesDragging
-                                ? "border-[#9DB5D1] bg-[#F5F8FC]"
-                                : "border-[#DCE5EF] bg-white")}
+                                ? "border-input-hover bg-muted"
+                                : "border-border bg-card")}
                         >
                           <div className="mb-2 flex items-center justify-between gap-2">
                             <p className="text-xs font-semibold text-steel">{title}</p>
@@ -669,10 +666,10 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
                                     <li
                                       key={id}
                                       className={field === "equipmentSlots"
-                                        ? "flex min-w-0 items-start justify-between gap-1 rounded-md border border-border bg-[#F8FAFD] px-2 py-1.5"
+                                        ? "flex min-w-0 items-start justify-between gap-1 rounded-md border border-border bg-muted px-2 py-1.5"
                                         : field === "foremanSlots"
-                                          ? "grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)_20px] items-start gap-x-2 rounded-md border border-border bg-[#F8FAFD] px-2 py-1.5"
-                                          : "grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)_20px] items-start gap-x-2 rounded-md border border-border bg-[#F8FAFD] px-2 py-1.5"}
+                                          ? "grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)_20px] items-start gap-x-2 rounded-md border border-border bg-muted px-2 py-1.5"
+                                          : "grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)_20px] items-start gap-x-2 rounded-md border border-border bg-muted px-2 py-1.5"}
                                     >
                                       {field !== "equipmentSlots" && (
                                         <span className="min-w-0 break-words font-mono text-[11px] leading-5 text-steel">
@@ -756,7 +753,7 @@ export function ScheduleEditor({ sheetId }: { sheetId?: string }) {
               <h3 className="text-sm font-semibold text-primary">Resources</h3>
               <p className="mt-0.5 text-xs text-muted-foreground">Drag onto a job, or pick one and choose Assign here.</p>
             </div>
-            <div role="tablist" aria-label="Resource assignment categories" className="grid shrink-0 grid-cols-3 gap-0.5 border-b border-border bg-white px-2 pt-2">
+            <div role="tablist" aria-label="Resource assignment categories" className="grid shrink-0 grid-cols-3 gap-0.5 border-b border-border bg-card px-2 pt-2">
               {([
                 ["foremen", "Foremen"],
                 ["labours", "Labours"],

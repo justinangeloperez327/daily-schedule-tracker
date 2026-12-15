@@ -35,7 +35,7 @@ export function TablePagination({
             value={pageSize}
             disabled={disabled}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="h-8 rounded-lg border border-input bg-white pl-2.5 text-sm text-foreground"
+            className="h-8 rounded-lg border border-input bg-card pl-2.5 text-sm text-foreground"
           >
             {PAGE_SIZES.map((size) => <option value={size} key={size}>{size}</option>)}
           </select>

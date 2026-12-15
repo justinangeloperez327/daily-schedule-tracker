@@ -229,11 +229,11 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
       </section>
 
       {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-destructive">{error}</p>}
-      {notice && <p role="status" className="mb-4 rounded-lg border border-[#C6DCD0] bg-[#F3F8F4] px-4 py-3 text-sm text-[#315C43]">{notice}</p>}
+      {notice && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
 
       {loadingItems && <div className="surface px-4 py-12 text-center text-sm text-muted-foreground">Loading tracker...</div>}
       {!loadingItems && items.length === 0 && (
-        <div className="rounded-[0.875rem] border border-dashed border-input bg-white/60 px-4 py-14 text-center text-sm text-muted-foreground">
+        <div className="rounded-[0.875rem] border border-dashed border-input bg-card/60 px-4 py-14 text-center text-sm text-muted-foreground">
           No tracker items yet. {selectedType === "substation"
             ? "Create the four default Substation components."
             : "Enter how many assets or sections you want to track, then select Add."}
@@ -253,7 +253,7 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
           <div className="w-full overflow-x-auto" tabIndex={0} aria-label="Tracker table, scroll horizontally">
             <table className={"w-full table-fixed text-left text-xs " +
               (selectedType === "guardrail" ? "min-w-[1830px]" : "min-w-[1560px]")}>
-              <thead className="border-b border-border bg-[var(--table-head)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5d6b7e]">
+              <thead className="border-b border-border bg-[var(--table-head)] text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                 <tr>
                   <th scope="col" className="w-[175px] px-3 py-3">Item / Asset</th>
                   {selectedType === "guardrail" && <>
@@ -332,7 +332,7 @@ export function ProjectTrackerPanel({ projectId, trackerType: selectedType, onDi
                           value={draft.wirStatus}
                           onChange={(event) => updateDraft(item.id, { wirStatus: event.target.value as WirStatus })}
                           disabled={!!savingId}
-                          className="h-9 w-full rounded-lg border border-input bg-white pl-2.5 text-xs text-foreground"
+                          className="h-9 w-full rounded-lg border border-input bg-card pl-2.5 text-xs text-foreground"
                         >
                           {wirStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
                         </select>

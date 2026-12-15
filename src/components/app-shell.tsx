@@ -7,9 +7,10 @@ import {
   Building2, CalendarDays, ClipboardCheck, FolderKanban, HardHat, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Truck, UserCog, X,
 } from "lucide-react";
 import type { AuthUser } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 import { NotificationBell } from "@/components/notification-bell";
 import { ProfileMenu } from "@/components/profile-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }> };
 type NavGroup = { label: string; items: NavItem[]; adminOnly?: boolean };
@@ -65,7 +66,7 @@ function LogoMark({ tone = "dark" }: { tone?: "dark" | "light" }) {
     <span
       className={cn(
         "flex size-8 shrink-0 items-center justify-center rounded-lg",
-        tone === "dark" ? "bg-gradient-to-b from-[#3a7cc2] to-[#2a64a3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.25)]" : "bg-primary text-white"
+        tone === "dark" ? "bg-gradient-to-b from-[#3a7cc2] to-[#2a64a3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.25)]" : "bg-primary text-primary-foreground"
       )}
     >
       <CalendarDays className="size-4" aria-hidden="true" />
@@ -86,11 +87,6 @@ function Brand({ tone = "dark" }: { tone?: "dark" | "light" }) {
       </span>
     </Link>
   );
-}
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
 }
 
 function SidebarUser({ user, collapsed = false }: { user: AuthUser; collapsed?: boolean }) {
@@ -169,8 +165,9 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
   if (!user || pathname === "/login") {
     return (
       <>
-        <header className="border-b border-border bg-white/95">
+        <header className="flex items-center justify-between border-b border-border bg-card/95 pr-3 sm:pr-6 lg:pr-8">
           <div className="flex h-14 items-center px-3 sm:px-6 lg:px-8"><Brand tone="light" /></div>
+          <ThemeToggle />
         </header>
         {children}
       </>
@@ -182,7 +179,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col bg-[#13243A] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
+          "sticky top-0 hidden h-screen shrink-0 flex-col bg-sidebar dark:border-r dark:border-white/[0.06] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
           collapsed ? "w-[72px]" : "w-60"
         )}
       >
@@ -229,7 +226,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-[#172b45]/30"
             onClick={() => setDrawerOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-[#13243A] shadow-xl">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-sidebar shadow-xl">
             <div className="flex h-14 items-center justify-between gap-2 border-b border-white/[0.08] px-4">
               <Brand />
               <button type="button" aria-label="Close navigation" autoFocus onClick={() => setDrawerOpen(false)}
@@ -244,7 +241,7 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-border bg-white/85 px-3 backdrop-blur-md backdrop-saturate-150 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-border bg-card/85 px-3 backdrop-blur-md backdrop-saturate-150 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <button
               ref={menuButtonRef}
@@ -257,7 +254,8 @@ export function AppShell({ user, children }: { user: AuthUser | null; children: 
               <Menu className="size-5" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <ThemeToggle />
             <NotificationBell />
             <ProfileMenu user={user} />
           </div>

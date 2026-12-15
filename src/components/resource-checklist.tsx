@@ -44,7 +44,7 @@ export function ResourceChecklist({
 
   return (
     <section className={(fillHeight ? "h-full min-h-0 " : "") +
-      "flex min-w-0 flex-col bg-white"}>
+      "flex min-w-0 flex-col bg-card"}>
       <div className="shrink-0 px-1 pb-2 pt-1">
         <label htmlFor={inputId} className="sr-only">
           Search {title.toLowerCase()}
@@ -67,7 +67,7 @@ export function ResourceChecklist({
         aria-label={title + " available for assignment to jobs"}
         tabIndex={0}
         className={(fillHeight ? "min-h-0 flex-1" : "h-56 min-h-0") +
-          " space-y-2 overflow-y-auto overscroll-contain bg-white p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 [scrollbar-gutter:stable]"}
+          " space-y-2 overflow-y-auto overscroll-contain bg-card p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 [scrollbar-gutter:stable]"}
       >
         {filtered.length === 0 ? (
           <p className="px-2 py-6 text-center text-xs leading-5 text-muted-foreground">
@@ -96,8 +96,8 @@ export function ResourceChecklist({
                   (assigned ? "cursor-not-allowed border-border bg-muted/70 opacity-60" :
                     item.invalid ? "cursor-not-allowed border-amber-200 bg-amber-50 opacity-75" :
                       pickedId === item.value
-                        ? "cursor-grab border-steel bg-[#EAF2FC] ring-1 ring-steel/20 active:cursor-grabbing"
-                        : "cursor-grab border-border bg-white hover:border-[#9DB5D1] hover:bg-[#EAF2FC] active:cursor-grabbing")}
+                        ? "cursor-grab border-steel bg-accent ring-1 ring-steel/20 active:cursor-grabbing"
+                        : "cursor-grab border-border bg-card hover:border-input-hover hover:bg-accent active:cursor-grabbing")}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-xs font-semibold leading-5 text-primary">
@@ -109,7 +109,7 @@ export function ResourceChecklist({
                     </span>
                   )}
                   {assigned && (
-                    <span className="mt-1 block text-[11px] font-medium text-[#50677F]">
+                    <span className="mt-1 block text-[11px] font-medium text-muted-foreground">
                       Assigned · Job {assignedJobs.join(", ")}
                     </span>
                   )}

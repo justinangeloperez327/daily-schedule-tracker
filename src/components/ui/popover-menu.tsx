@@ -35,7 +35,7 @@ export function PopoverPanel({ panelRef, className, children, ...props }:
     <div
       ref={panelRef}
       className={cn(
-        "absolute right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-border bg-white shadow-[0_12px_32px_rgba(16,24,40,0.12)]",
+        "absolute right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-[var(--shadow-raised)]",
         className
       )}
       {...props}

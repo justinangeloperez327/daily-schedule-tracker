@@ -110,7 +110,7 @@ export function RowActionsMenu({
             zIndex: 80,
             width: 164,
           }}
-          className="rounded-lg border border-border bg-white p-1 shadow-xl"
+          className="rounded-lg border border-border bg-card p-1 shadow-xl"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault();

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { KeyRound, Plus, Trash2, UserCheck, UserX, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,7 +14,7 @@ import { apiRequest } from "@/lib/http";
 
 type AppUser = { id: string; username: string; name: string; role: "admin" | "user"; active: boolean; createdAt: string };
 
-const selectClass = "h-9 w-full rounded-lg border border-input bg-white pl-3 text-sm";
+const selectClass = "h-9 w-full rounded-lg border border-input bg-card pl-3 text-sm";
 
 export function UserManager({ currentUserId }: { currentUserId: string }) {
   const [users, setUsers] = React.useState<AppUser[]>([]);
@@ -78,14 +79,11 @@ export function UserManager({ currentUserId }: { currentUserId: string }) {
 
   return (
     <main className="page">
-      <div className="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="page-title">Users</h1>
-        </div>
+      <PageHeader title="Users" actions={
         <Button className="w-full sm:w-auto" onClick={() => { setCreateOpen(true); setFormError(""); }}>
           <Plus /> Add user
         </Button>
-      </div>
+      } />
 
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
       <section className="min-w-0 surface">

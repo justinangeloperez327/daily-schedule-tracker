@@ -5,11 +5,7 @@ import Link from "next/link";
 import { ChevronDown, LogOut, UserCog, UserRound } from "lucide-react";
 import type { AuthUser } from "@/lib/auth";
 import { PopoverPanel, usePopover } from "@/components/ui/popover-menu";
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
-}
+import { initials } from "@/lib/utils";
 
 const itemClass = "flex h-10 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-none disabled:opacity-50";
 
