@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { apiError, parseJson } from "@/lib/api-response";
 import { substationUnitUpdateInput, trackerItemUpdateInput } from "@/lib/project-tracker-validation";
-import { normalizeSubstationDetails, substationSummaryWirStatus } from "@/lib/substation-tracker";
+import { normalizeSubstationDetails } from "@/lib/substation-tracker";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -37,7 +37,8 @@ export async function PATCH(request: Request, context: Context) {
           label: input.number,
           locationReference: input.zone,
           details,
-          wirStatus: substationSummaryWirStatus(details),
+          // Substation rows have no WIR; keep the shared column neutral.
+          wirStatus: "Not submitted",
         },
       });
       return NextResponse.json(item);

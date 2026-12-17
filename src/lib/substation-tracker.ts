@@ -1,126 +1,75 @@
-// Substation tracker: one row per substation (zone + substation no.), with the
-// same column groups as the site's Excel tracker. Row data lives in the
-// ProjectTrackerItem.details JSON column.
+// Substation tracker: one row per substation (zone + substation no.). Each
+// component (doors, window, grating support, grating panels) has a site
+// measurement, drawing, delivery and installation date plus remarks. Row data
+// lives in the ProjectTrackerItem.details JSON column.
 
-export const substationWirStatuses = ["", "UR", "A", "B", "C"] as const;
-export type SubstationWirStatus = (typeof substationWirStatuses)[number];
+// Every component group has the same five columns: four dates and remarks.
+export const substationStages = [
+  { suffix: "Site", label: "Site measurement" },
+  { suffix: "Drawing", label: "Drawing date" },
+  { suffix: "Delivery", label: "Delivery date" },
+  { suffix: "Install", label: "Installation date" },
+] as const;
 
-export const substationWirStatusLabels: Record<SubstationWirStatus, string> = {
-  "": "-",
-  UR: "UR · Under review",
-  A: "A · Approved",
-  B: "B · Approved as noted",
-  C: "C · Rejected",
-};
-
-export type SubstationColumnKind = "date" | "text" | "check" | "status" | "remarks";
+export type SubstationColumnKind = "date" | "remarks";
 
 export type SubstationColumn = {
   key: string;
   label: string;
   kind: SubstationColumnKind;
-  // Counts toward progress when filled (a date) or approved (a WIR status).
-  milestone?: boolean;
 };
 
+export type SubstationGroupId = "d1" | "d2" | "w" | "gs" | "gp";
+
 export type SubstationGroup = {
-  id: "site" | "d1" | "d2" | "window" | "gs" | "gp";
+  id: SubstationGroupId;
   label: string;
-  section: "doors" | "gs" | "gp";
+  short: string;
   columns: SubstationColumn[];
 };
 
+function group(id: SubstationGroupId, label: string, short: string): SubstationGroup {
+  return {
+    id, label, short,
+    columns: [
+      ...substationStages.map((stage) => ({ key: id + stage.suffix, label: stage.label, kind: "date" as const })),
+      { key: id + "Remarks", label: "Remarks", kind: "remarks" as const },
+    ],
+  };
+}
+
 export const substationGroups: SubstationGroup[] = [
-  {
-    id: "site", label: "Site measurement (doors & window)", section: "doors",
-    columns: [
-      { key: "siteDoorDone", label: "Door", kind: "check" },
-      { key: "siteWindowDone", label: "Window", kind: "check" },
-      { key: "siteEmailDate", label: "Email date", kind: "date", milestone: true },
-    ],
-  },
-  {
-    id: "d1", label: "Door D1 · 3000 × 3000 mm", section: "doors",
-    columns: [
-      { key: "d1Drawing", label: "Drawing to production", kind: "date", milestone: true },
-      { key: "d1DnNo", label: "DN no.", kind: "text" },
-      { key: "d1Delivery", label: "Delivery date", kind: "date", milestone: true },
-      { key: "d1Install", label: "Installation", kind: "date", milestone: true },
-    ],
-  },
-  {
-    id: "d2", label: "Door D2 · 3000 × 2300 mm", section: "doors",
-    columns: [
-      { key: "d2Drawing", label: "Drawing to production", kind: "date", milestone: true },
-      { key: "d2DnNo", label: "DN no.", kind: "text" },
-      { key: "d2Delivery", label: "Delivery date", kind: "date", milestone: true },
-      { key: "d2Install", label: "Installation", kind: "date", milestone: true },
-    ],
-  },
-  {
-    id: "window", label: "Window · 2800 × 1500 mm", section: "doors",
-    columns: [
-      { key: "wDrawing", label: "Drawing to production", kind: "date", milestone: true },
-      { key: "wDnNo", label: "DN no.", kind: "text" },
-      { key: "wDelivery", label: "Delivery date", kind: "date", milestone: true },
-      { key: "wInstall", label: "Installation", kind: "date", milestone: true },
-      { key: "dwWirNo", label: "WIR no.", kind: "text" },
-      { key: "dwWirStatus", label: "WIR status", kind: "status", milestone: true },
-      { key: "dwRemarks", label: "Remarks", kind: "remarks" },
-    ],
-  },
-  {
-    id: "gs", label: "Grating support", section: "gs",
-    columns: [
-      { key: "gsSite", label: "Site measurement", kind: "date", milestone: true },
-      { key: "gsDrawing", label: "Drawing to production", kind: "date", milestone: true },
-      { key: "gsDnNo", label: "DN no.", kind: "text" },
-      { key: "gsDelivery", label: "Delivery date", kind: "date", milestone: true },
-      { key: "gsInstall", label: "Installation", kind: "date", milestone: true },
-      { key: "gsWirNo", label: "WIR no.", kind: "text" },
-      { key: "gsWirStatus", label: "WIR status", kind: "status", milestone: true },
-      { key: "gsRemarks", label: "Remarks", kind: "remarks" },
-    ],
-  },
-  {
-    id: "gp", label: "Grating panels", section: "gp",
-    columns: [
-      { key: "gpSite", label: "Site measurement", kind: "date", milestone: true },
-      { key: "gpDrawing", label: "Drawing to production", kind: "date", milestone: true },
-      { key: "gpFabrication", label: "Fabrication", kind: "date" },
-      { key: "gpDnNo", label: "DN no.", kind: "text" },
-      { key: "gpDelivery", label: "Delivery date", kind: "date", milestone: true },
-      { key: "gpInstall", label: "Installation", kind: "date", milestone: true },
-      { key: "gpWirNo", label: "WIR no.", kind: "text" },
-      { key: "gpWirStatus", label: "WIR status", kind: "status", milestone: true },
-      { key: "gpRemarks", label: "Remarks", kind: "remarks" },
-    ],
-  },
+  group("d1", "Door D1 · 3000 × 3000 mm", "Door D1"),
+  group("d2", "Door D2 · 3000 × 2300 mm", "Door D2"),
+  group("w", "Window · 2800 × 1500 mm", "Window"),
+  group("gs", "Grating support", "Grating support"),
+  group("gp", "Grating panels", "Grating panels"),
 ];
 
 export const substationSections = [
   { id: "all", label: "All" },
-  { id: "doors", label: "Doors & window" },
-  { id: "gs", label: "Grating support" },
-  { id: "gp", label: "Grating panels" },
-] as const;
-export type SubstationSection = (typeof substationSections)[number]["id"];
+  ...substationGroups.map((entry) => ({ id: entry.id, label: entry.short })),
+] as const satisfies readonly { id: string; label: string }[];
+export type SubstationSection = "all" | SubstationGroupId;
 
-export const substationColumns = substationGroups.flatMap((group) => group.columns);
-export const SUBSTATION_MILESTONES = substationColumns.filter((column) => column.milestone).length;
-export const SUBSTATION_WIR_KEYS = ["dwWirStatus", "gsWirStatus", "gpWirStatus"] as const;
+export const substationColumns = substationGroups.flatMap((entry) => entry.columns);
+export const SUBSTATION_MILESTONES = substationColumns.filter((column) => column.kind === "date").length;
+export const substationInstallKeys = substationGroups.map((entry) => entry.id + "Install");
 
-// Dates are lists: a cell can hold a re-measurement, a re-issued drawing or a
-// partial delivery, as the Excel sheet does with two dates in one cell.
-export type SubstationValue = string | string[] | boolean;
-export type SubstationDetails = Record<string, SubstationValue>;
+export type SubstationDetails = Record<string, string>;
 
-export const MAX_DATES_PER_CELL = 4;
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
-export function emptyValue(kind: SubstationColumnKind): SubstationValue {
-  if (kind === "date") return [];
-  if (kind === "check") return false;
-  return "";
+// Rows saved by the first version of this tracker used other keys and kept
+// dates as lists. Read those as the first date of the list.
+const legacyKeys: Record<string, string[]> = {
+  d1Site: ["siteEmailDate"], d2Site: ["siteEmailDate"], wSite: ["siteEmailDate"],
+  wDrawing: ["wDrawing"], wDelivery: ["wDelivery"], wInstall: ["wInstall"], wRemarks: ["dwRemarks"],
+};
+
+function firstDate(value: unknown) {
+  const entry = Array.isArray(value) ? value[0] : value;
+  return typeof entry === "string" && isoDate.test(entry) ? entry : "";
 }
 
 // Lenient read of whatever is stored, filling in missing or malformed keys.
@@ -128,44 +77,18 @@ export function normalizeSubstationDetails(raw: unknown): SubstationDetails {
   const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
   const result: SubstationDetails = {};
   for (const column of substationColumns) {
-    const value = source[column.key];
+    const candidates = [source[column.key], ...(legacyKeys[column.key] ?? []).map((key) => source[key])];
     if (column.kind === "date") {
-      result[column.key] = Array.isArray(value)
-        ? value.filter((entry): entry is string => typeof entry === "string" && entry !== "").slice(0, MAX_DATES_PER_CELL)
-        : [];
-    } else if (column.kind === "check") {
-      result[column.key] = value === true;
-    } else if (column.kind === "status") {
-      result[column.key] = (substationWirStatuses as readonly string[]).includes(value as string) ? value as string : "";
+      result[column.key] = candidates.map(firstDate).find(Boolean) ?? "";
     } else {
-      result[column.key] = typeof value === "string" ? value : "";
+      result[column.key] = candidates.find((value): value is string => typeof value === "string" && value !== "") ?? "";
     }
   }
   return result;
 }
 
-export function isApprovedWir(status: unknown) {
-  return status === "A" || status === "B";
-}
-
 export function substationProgress(details: SubstationDetails) {
-  let done = 0;
-  for (const column of substationColumns) {
-    if (!column.milestone) continue;
-    const value = details[column.key];
-    if (column.kind === "status" ? isApprovedWir(value) : Array.isArray(value) && value.length > 0) done += 1;
-  }
-  return done;
-}
-
-// Summary WIR status, kept in ProjectTrackerItem.wirStatus so notifications and
-// filters that read that column keep working.
-export function substationSummaryWirStatus(details: SubstationDetails) {
-  const statuses = SUBSTATION_WIR_KEYS.map((key) => details[key]);
-  if (statuses.includes("C")) return "Rejected";
-  if (statuses.every(isApprovedWir)) return "Approved";
-  if (statuses.some((status) => status !== "")) return "Submitted";
-  return "Not submitted";
+  return substationColumns.filter((column) => column.kind === "date" && details[column.key]).length;
 }
 
 // "106-108, 110" -> ["106", "107", "108", "110"]

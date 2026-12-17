@@ -9,10 +9,9 @@ import { apiRequest } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import type { TrackerItem } from "@/lib/project-tracker";
 import {
-  MAX_DATES_PER_CELL, SUBSTATION_MILESTONES, SUBSTATION_WIR_KEYS,
-  isApprovedWir, normalizeSubstationDetails, parseSubstationNumbers, substationGroups,
-  substationProgress, substationSections, substationWirStatusLabels, substationWirStatuses,
-  type SubstationColumn, type SubstationDetails, type SubstationSection, type SubstationValue,
+  SUBSTATION_MILESTONES, normalizeSubstationDetails, parseSubstationNumbers, substationGroups,
+  substationInstallKeys, substationProgress, substationSections,
+  type SubstationColumn, type SubstationDetails, type SubstationSection,
 } from "@/lib/substation-tracker";
 
 type Draft = { zone: string; number: string; details: SubstationDetails };
@@ -24,13 +23,7 @@ function draftFromItem(item: TrackerItem): Draft {
   return { zone: item.locationReference, number: item.label, details: normalizeSubstationDetails(item.details) };
 }
 
-const columnWidth: Record<SubstationColumn["kind"], number> = {
-  date: 138,
-  text: 104,
-  check: 64,
-  status: 76,
-  remarks: 210,
-};
+const columnWidth: Record<SubstationColumn["kind"], number> = { date: 138, remarks: 200 };
 const LEAD_WIDTHS = [44, 64, 112];
 const ACTIONS_WIDTH = 52;
 
@@ -41,96 +34,32 @@ const cellInput =
   "focus-visible:border-ring focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/20 " +
   "placeholder:text-muted-foreground/60 disabled:opacity-60";
 
-const statusTone: Record<string, string> = {
-  "": "text-muted-foreground",
-  UR: "bg-amber-50 text-amber-800",
-  A: "bg-emerald-50 text-emerald-800",
-  B: "bg-emerald-50 text-emerald-800",
-  C: "bg-red-50 text-red-700",
-};
-
-function DateCell({ value, label, onChange }: { value: string[]; label: string; onChange: (next: string[]) => void }) {
-  const [adding, setAdding] = React.useState(false);
-  const shown = adding || value.length === 0 ? [...value, ""] : value;
-  return (
-    <div className="group/date flex flex-col gap-0.5">
-      {shown.map((date, index) => (
-        <input
-          key={index}
-          type="date"
-          aria-label={label + (shown.length > 1 ? " " + (index + 1) : "")}
-          value={date}
-          autoFocus={adding && index === value.length}
-          onChange={(event) => {
-            const next = [...value];
-            if (event.target.value) next[index] = event.target.value;
-            else next.splice(index, 1);
-            if (index >= value.length && event.target.value) setAdding(false);
-            onChange(next.filter(Boolean));
-          }}
-          onBlur={() => { if (adding && index === value.length) setAdding(false); }}
-          className={cn(cellInput, "tabular-nums", !date && "text-muted-foreground/45 focus-visible:text-foreground")}
-        />
-      ))}
-      {!adding && value.length > 0 && value.length < MAX_DATES_PER_CELL && (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="h-5 self-start rounded px-1.5 text-[11px] text-muted-foreground opacity-0 outline-none transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/30 group-hover/date:opacity-100"
-        >
-          + Add date
-        </button>
-      )}
-    </div>
-  );
-}
-
 function Cell({ column, value, rowLabel, onChange }: {
-  column: SubstationColumn; value: SubstationValue; rowLabel: string; onChange: (key: string, value: SubstationValue) => void;
+  column: SubstationColumn; value: string; rowLabel: string; onChange: (key: string, value: string) => void;
 }) {
   const label = column.label + " for substation " + rowLabel;
-  switch (column.kind) {
-    case "date":
-      return <DateCell value={value as string[]} label={label} onChange={(next) => onChange(column.key, next)} />;
-    case "check":
-      return (
-        <label className="flex h-8 items-center justify-center">
-          <input
-            type="checkbox"
-            aria-label={label + " done"}
-            checked={value as boolean}
-            onChange={(event) => onChange(column.key, event.target.checked)}
-            className="size-4 cursor-pointer rounded border-input accent-[var(--brand)]"
-          />
-        </label>
-      );
-    case "status":
-      return (
-        <select
-          aria-label={label}
-          value={value as string}
-          onChange={(event) => onChange(column.key, event.target.value)}
-          title={substationWirStatusLabels[value as keyof typeof substationWirStatusLabels]}
-          className={cn(cellInput, "cursor-pointer font-semibold", statusTone[value as string])}
-        >
-          {substationWirStatuses.map((status) => (
-            <option key={status} value={status} title={substationWirStatusLabels[status]}>{status || "-"}</option>
-          ))}
-        </select>
-      );
-    default:
-      return (
-        <input
-          aria-label={label}
-          value={value as string}
-          title={(value as string) || undefined}
-          maxLength={column.kind === "remarks" ? 2000 : 120}
-          placeholder={column.kind === "remarks" ? "Remarks" : ""}
-          onChange={(event) => onChange(column.key, event.target.value)}
-          className={cn(cellInput, column.kind === "text" && "font-mono text-[11px]")}
-        />
-      );
+  if (column.kind === "date") {
+    return (
+      <input
+        type="date"
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(column.key, event.target.value)}
+        className={cn(cellInput, "tabular-nums", !value && "text-muted-foreground/45 focus-visible:text-foreground")}
+      />
+    );
   }
+  return (
+    <input
+      aria-label={label}
+      value={value}
+      title={value || undefined}
+      maxLength={2000}
+      placeholder="Remarks"
+      onChange={(event) => onChange(column.key, event.target.value)}
+      className={cellInput}
+    />
+  );
 }
 
 type RowProps = {
@@ -195,7 +124,7 @@ const SubstationRow = React.memo(function SubstationRow({ item, index, groups, o
     timer.current = setTimeout(() => { void save(); }, SAVE_DELAY_MS);
   }, [save, updateState]);
 
-  const changeDetail = React.useCallback((key: string, value: SubstationValue) => {
+  const changeDetail = React.useCallback((key: string, value: string) => {
     change({ details: { ...draftRef.current.details, [key]: value } });
   }, [change]);
 
@@ -413,14 +342,13 @@ export function SubstationTrackerPanel({ projectId }: { projectId: string }) {
   const visible = items.filter((item) =>
     (!zoneFilter || item.locationReference.trim() === zoneFilter) &&
     (!needle || item.label.toLowerCase().includes(needle)));
-  const groups = section === "all" ? substationGroups : substationGroups.filter((group) => group.section === section);
+  const groups = section === "all" ? substationGroups : substationGroups.filter((group) => group.id === section);
   const dataWidths = groups.flatMap((group) => group.columns.map((column) => columnWidth[column.kind]));
   const tableWidth = [...LEAD_WIDTHS, ...dataWidths, ACTIONS_WIDTH].reduce((sum, width) => sum + width, 0);
 
   const details = items.map((item) => normalizeSubstationDetails(item.details));
-  const wirSummary = (key: (typeof SUBSTATION_WIR_KEYS)[number]) => details.filter((entry) => isApprovedWir(entry[key])).length;
-  const installedAll = details.filter((entry) =>
-    ["d1Install", "d2Install", "wInstall", "gsInstall", "gpInstall"].every((key) => (entry[key] as string[]).length > 0)).length;
+  const installed = (key: string) => details.filter((entry) => entry[key]).length;
+  const installedAll = details.filter((entry) => substationInstallKeys.every((key) => entry[key])).length;
 
   return (
     <div className="min-w-0">
@@ -435,10 +363,13 @@ export function SubstationTrackerPanel({ projectId }: { projectId: string }) {
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <span><span className="font-semibold tabular-nums text-primary">{items.length}</span> <span className="text-muted-foreground">substation{items.length === 1 ? "" : "s"}</span></span>
               <span><span className="font-semibold tabular-nums text-primary">{installedAll}</span> <span className="text-muted-foreground">fully installed</span></span>
-              <span className="text-muted-foreground">WIR approved:</span>
-              <span><span className="font-semibold tabular-nums text-primary">{wirSummary("dwWirStatus")}</span> <span className="text-muted-foreground">doors & window</span></span>
-              <span><span className="font-semibold tabular-nums text-primary">{wirSummary("gsWirStatus")}</span> <span className="text-muted-foreground">grating support</span></span>
-              <span><span className="font-semibold tabular-nums text-primary">{wirSummary("gpWirStatus")}</span> <span className="text-muted-foreground">grating panels</span></span>
+              <span className="text-muted-foreground">Installed:</span>
+              {substationGroups.map((group, index) => (
+                <span key={group.id}>
+                  <span className="font-semibold tabular-nums text-primary">{installed(substationInstallKeys[index])}</span>{" "}
+                  <span className="text-muted-foreground">{group.short}</span>
+                </span>
+              ))}
             </p>
           )}
           {!adding && items.length > 0 && (
@@ -530,7 +461,7 @@ export function SubstationTrackerPanel({ projectId }: { projectId: string }) {
                     {groups.map((group) => group.columns.map((column, index) => (
                       <th key={column.key} scope="col"
                         className={cn("border-b border-border px-2.5 py-2 leading-4",
-                          index === 0 && "border-l", column.kind === "check" && "text-center")}>
+                          index === 0 && "border-l")}>
                         {column.label}
                       </th>
                     )))}
@@ -562,7 +493,7 @@ export function SubstationTrackerPanel({ projectId }: { projectId: string }) {
               )}
             </div>
             <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground sm:px-5">
-              Changes save automatically. WIR status: UR under review, A approved, B approved as noted, C rejected. A cell can hold more than one date for re-measurements, re-issued drawings or partial deliveries.
+              Changes save automatically. Enter each date as it happens; progress counts the dates filled in.
             </p>
           </>
         )}

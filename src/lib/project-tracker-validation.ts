@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { wirStatuses } from "@/lib/project-tracker";
-import { MAX_DATES_PER_CELL, substationColumns, substationWirStatuses } from "@/lib/substation-tracker";
+import { substationColumns } from "@/lib/substation-tracker";
 
 export const trackerDate = z.union([
   z.literal(""),
@@ -22,15 +22,10 @@ export const trackerInitInput = z.object({
   units: z.array(substationUnit).min(1).max(200).optional(),
 }).strict();
 
-const substationValue = (kind: (typeof substationColumns)[number]["kind"]) => {
-  if (kind === "date") return z.array(trackerDate.refine(Boolean, "Enter a date.")).max(MAX_DATES_PER_CELL);
-  if (kind === "check") return z.boolean();
-  if (kind === "status") return z.enum(substationWirStatuses);
-  return z.string().trim().max(kind === "remarks" ? 2000 : 120);
-};
-
 export const substationDetailsInput = z.object(
-  Object.fromEntries(substationColumns.map((column) => [column.key, substationValue(column.kind)])),
+  Object.fromEntries(substationColumns.map((column) => [
+    column.key, column.kind === "date" ? trackerDate : z.string().trim().max(2000),
+  ])),
 ).strict();
 
 export const substationUnitUpdateInput = z.object({
